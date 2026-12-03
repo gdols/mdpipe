@@ -17,6 +17,12 @@ that line here first and copying it across.
   raises those limits, since the files are yours, and keeps the protection against zip bombs.
   Everything else comes out exactly as with 0.1.9. The first launch after updating reinstalls
   the engine once.
+- **CSV files from Excel in Spanish come out as tables.** Excel there separates columns with
+  semicolons, MarkItDown only knew commas, and each row ended up in a single cell. MdPipe now
+  works out the separator. Older text files that aren't UTF-8 keep their accents too: on a short
+  file José Muñoz could come out as José Muńoz.
+- **Numbers from Excel keep every digit.** 1234567.89 came out as 1.234568e+06, cents gone, and
+  3 as 3.000000e+00.
 - **Audio shows as Skipped, in grey.** MdPipe doesn't send audio to Google to transcribe it, and
   a file left out on purpose is not an error. The reason is there when you point at it, and it is
   no longer offered for converting again.

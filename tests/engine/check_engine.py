@@ -36,6 +36,22 @@ import worker  # noqa: E402
 
 failures = []
 
+# Runs the worker with every network call refused and reported on stderr, so the whole check also
+# proves that converting needs no internet. MdPipe says so in its README; this keeps it true.
+OFFLINE = """
+import runpy, sys
+
+def refuse(event, args):
+    if event in ("socket.connect", "socket.getaddrinfo", "socket.gethostbyname", "http.client.connect"):
+        print("NETWORK", event, file=sys.stderr, flush=True)
+        raise OSError("no network in this test")
+
+sys.addaudithook(refuse)
+worker = sys.argv[1]
+sys.argv = [worker]
+runpy.run_path(worker, run_name="__main__")
+"""
+
 
 def check(name, ok, detail=""):
     print(f"{'ok  ' if ok else 'FAIL'}  {name}{'' if ok else '  ' + detail}")
@@ -99,6 +115,19 @@ def write_wav(path):
         audio.writeframes(b"\x00\x00" * 8000)
 
 
+def write_numbers_xlsx(path):
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "Facturas"
+    sheet.append(["Concepto", "Importe", "Cantidad", "Código"])
+    sheet.append(["Factura", 1234567.89, 3, 12345678901234])
+    sheet.append(["IVA", 0.21, 1250000, 987654321])
+    sheet.append(["Muy pequeño", -0.000012345, 2.5, 100])
+    book.save(path)
+
+
 def write_photo_docx(path, megabytes):
     """sample.docx padded with stored random 'photos', past MarkItDown 0.1.10's default 128 MB."""
     with zipfile.ZipFile(FIXTURES / "sample.docx") as source, zipfile.ZipFile(path, "w") as target:
@@ -109,11 +138,11 @@ def write_photo_docx(path, megabytes):
 
 
 class Worker:
-    def __init__(self, *args):
+    def __init__(self, stderr):
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         self.process = subprocess.Popen(
-            [sys.executable, str(WORKER_DIR / "worker.py"), *args], stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, text=True, encoding="utf-8")
+            [sys.executable, "-c", OFFLINE, str(WORKER_DIR / "worker.py")], stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=stderr, env=env, text=True, encoding="utf-8")
 
     def convert(self, path):
         """The answer for one file, and the progress messages that came before it."""
@@ -163,6 +192,13 @@ def main():
             "<p>Un párrafo con <b>negrita</b> y una <a href='https://gdols.dev'>web</a>.</p>"
             "<ul><li>Uno</li><li>Dos</li></ul></body></html>", encoding="utf-8")
         (docs / "datos.csv").write_text("Región,Ventas\nNorte,120\nSur,95\n", encoding="utf-8")
+        # How Excel in Spanish saves a CSV: semicolons, decimal commas, Windows-1252.
+        (docs / "punto-y-coma.csv").write_text(
+            "Nombre;Ciudad;Importe\nJosé Muñoz;Cádiz;1.234,56\nÁngela Núñez;León;0,21\n", encoding="cp1252")
+        (docs / "comas-con-punto-y-coma.csv").write_text(
+            'Nombre,Nota,Importe\nJosé,"uno; dos",3\nÁngela,tres,4\n', encoding="utf-8")
+        (docs / "notas-ansi.txt").write_text("Reunión con el señor Muñoz: añadir el año.\n", encoding="cp1252")
+        write_numbers_xlsx(docs / "numeros.xlsx")
         with zipfile.ZipFile(docs / "paquete.zip", "w") as archive:
             archive.write(FIXTURES / "sample.docx", "sample.docx")
             archive.write(FIXTURES / "sample.pdf", "sample.pdf")
@@ -174,11 +210,14 @@ def main():
         write_long_pdf(docs / "libro.pdf", pages)
         write_photo_docx(docs / "fotos.docx", 150)
 
-        w = Worker()
+        network = work / "network.log"
+        log = open(network, "w", encoding="utf-8")
+        w = Worker(log)
         try:
             # Compared with the committed Markdown. The zip is left out of this list: its first
             # line holds the temporary path it was read from.
-            for name in ("sample.pdf", "sample.docx", "sample.xlsx", "acentos.html", "datos.csv"):
+            for name in ("sample.pdf", "sample.docx", "sample.xlsx", "acentos.html", "datos.csv",
+                         "punto-y-coma.csv", "comas-con-punto-y-coma.csv", "notas-ansi.txt", "numeros.xlsx"):
                 reply, _ = w.convert(docs / name)
                 ok, detail = same_as_expected(name, reply.get("markdown", ""), update) if reply["ok"] else (False, reply.get("error"))
                 check(name, ok, detail)
@@ -215,6 +254,10 @@ def main():
                   reply["ok"] and reply["markdown"] == alone["markdown"], str(reply.get("error")))
         finally:
             w.close()
+            log.close()
+
+        attempts = [line for line in network.read_text(encoding="utf-8").splitlines() if line.startswith("NETWORK")]
+        check("no network used by any of it", not attempts, ", ".join(sorted(set(attempts))))
 
         formats = subprocess.run([sys.executable, str(WORKER_DIR / "worker.py"), "--formats"],
                                  capture_output=True, text=True, encoding="utf-8").stdout

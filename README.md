@@ -21,6 +21,10 @@ nothing to configure. Conversion runs through Microsoft's
 into a folder of its own and keeps to a version it was tested with. There is a
 CLI in here too, for anyone who wants one.
 
+**After the first launch it works without internet.** Converting never touches the
+network, so your documents stay on your computer, and the tests check it on every
+change.
+
 <p align="center">
   <img src="assets/demo.gif" alt="Dropping a PDF, a Word document and an Excel file onto MdPipe and converting them to Markdown" width="760">
 </p>
@@ -49,6 +53,24 @@ There are other ways to run MarkItDown, and most of them start with installing
 Python. I wanted one I could hand to someone who has never opened a terminal and
 is not about to start.
 
+## Works without internet
+
+Once the first launch has set things up, MdPipe converts with the network cable
+pulled out. MarkItDown's converters run on your own computer, and the few parts
+of it that would send something to an online service (audio transcription, image
+descriptions, Azure) are never used.
+
+That is checked, not just promised. The engine tests run MdPipe's converter with
+every network call blocked, over PDF, Word, Excel, PowerPoint, CSV, HTML, ZIP and
+more, and fail if it tries to connect even once. They run on every change.
+
+A connection is needed for three things, and nothing else:
+
+- the first launch, to download Python and MarkItDown (about 130 MB);
+- a quick check at start-up for a newer MdPipe, skipped without a word when you
+  are offline;
+- an update, when you accept one.
+
 ## What it can convert
 
 | | |
@@ -75,8 +97,10 @@ A few details worth knowing:
   is inside them.
 - **Images and audio are left out.** MarkItDown has no text recognition (OCR), so an image or
   a scanned PDF comes out empty, and MdPipe says so instead of writing an empty file. Audio it
-  would transcribe by uploading it to Google, so MdPipe doesn't transcribe it at all: your files
-  stay on your computer.
+  would transcribe by uploading it to Google, so MdPipe skips it: your files stay on your
+  computer.
+- **CSV files from Excel in Spanish work**, semicolons and all, and numbers from spreadsheets
+  keep every digit instead of turning into `1.234568e+06`.
 - **Nothing is overwritten without asking.** If a `.md` with the same name is already there,
   MdPipe asks whether to replace it or keep both. Two documents called `report` in the same
   batch become `report.pdf.md` and `report.docx.md`, so you can tell which is which.
@@ -88,7 +112,8 @@ A few details worth knowing:
 ## The app speaks your language
 
 It follows whatever language Windows is set to: Spanish on a Spanish machine, English
-everywhere else. Nothing to configure.
+everywhere else. If you would rather have the other one, the link at the bottom of the
+window switches between them, and MdPipe remembers it.
 
 <p align="center">
   <img src="assets/screenshots/app-spanish.png" alt="The same window on a Spanish Windows" width="640">

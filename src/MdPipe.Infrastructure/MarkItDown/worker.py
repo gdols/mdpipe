@@ -21,9 +21,11 @@ Every conversion is wrapped, so a document that blows up is reported and the nex
 Only a hard crash ends the loop, and MdPipe restarts the worker when it sees the pipe close.
 """
 
+import csv
 import io
 import json
 import sys
+from decimal import Decimal
 
 # MarkItDown transcribes audio with speech_recognition's recognize_google, which uploads it to
 # Google. Everything else MdPipe does stays on the computer, so transcription is switched off.
@@ -56,6 +58,107 @@ def switch_off_transcription():
         raise AudioNotTranscribed(NO_TRANSCRIPTION)
 
     _audio_converter.transcribe_audio = refuse
+
+
+def guess_delimiter(text):
+    """Comma, semicolon or tab, whichever splits the first lines into the same number of columns.
+
+    Excel in Spanish and most of Europe saves CSV with semicolons, because the comma is the decimal
+    separator, and MarkItDown only knows commas. A comma file stays a comma file: on a tie the
+    comma wins, and a semicolon inside quotes doesn't count.
+    """
+    lines = [line for line in text[:65536].splitlines() if line.strip()][:20]
+    best, best_score = ",", None
+    for delimiter in (",", ";", "\t"):
+        widths = [len(row) for row in csv.reader(lines, delimiter=delimiter)]
+        if not widths or widths[0] < 2:
+            continue
+        score = (sum(width == widths[0] for width in widths), widths[0])
+        if best_score is None or score > best_score:
+            best, best_score = delimiter, score
+    return best
+
+
+def read_csv_with_any_delimiter():
+    """Hand MarkItDown's CSV converter a csv module whose reader guesses the delimiter. It only
+    steps in for the exact call MarkItDown makes; anything else goes to the real module."""
+    try:
+        from markitdown.converters import _csv_converter
+    except ImportError:
+        return
+    real = _csv_converter.csv
+
+    class GuessingCsv:
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        @staticmethod
+        def reader(source, *args, **kwargs):
+            if not args and not kwargs and isinstance(source, io.StringIO):
+                kwargs["delimiter"] = guess_delimiter(source.getvalue())
+            return real.reader(source, *args, **kwargs)
+
+    _csv_converter.csv = GuessingCsv()
+
+
+def whole_number(value):
+    """1234567.89 as 1234567.89, not 1.234568e+06, and 3 as 3, not 3.000000e+00."""
+    text = repr(float(value))
+    if "e" in text or "E" in text:
+        text = format(Decimal(text), "f")
+    return text[:-2] if text.endswith(".0") else text
+
+
+def write_numbers_in_full():
+    """MarkItDown turns spreadsheets into tables through pandas, which by default keeps six
+    significant digits and switches to scientific notation, so an amount loses its cents."""
+    try:
+        import pandas
+    except ImportError:
+        return
+    pandas.set_option("display.float_format", whole_number)
+
+
+# Text formats whose encoding MarkItDown has to guess. HTML and XML say theirs inside the file.
+GUESSED_TEXT = {".csv", ".txt", ".text", ".md", ".markdown", ".json", ".jsonl"}
+
+
+def windows_code_page():
+    try:
+        import ctypes
+        return f"cp{ctypes.windll.kernel32.GetACP()}"
+    except (ImportError, AttributeError, OSError):
+        return None
+
+
+def legacy_charset(path):
+    """The encoding to read an old text file in, or None to let MarkItDown guess.
+
+    A CSV saved by Excel in Spanish is Windows-1252, not UTF-8, and on a short file MarkItDown's
+    guess can land on the Central European code page instead, which turns José Muñoz into
+    José Muńoz. A file that isn't UTF-8 was most likely written on this computer, so when this
+    Windows' code page is one of the candidates, that is the one used.
+    """
+    import os
+
+    if os.path.splitext(path)[1].lower() not in GUESSED_TEXT:
+        return None
+    with open(path, "rb") as f:
+        data = f.read(1024 * 1024)
+    try:
+        data.decode("utf-8")
+        return None
+    except UnicodeDecodeError as exc:
+        if exc.start >= len(data) - 3:
+            return None   # a character cut in two at the end of the sample: still UTF-8
+
+    code_page = windows_code_page()
+    try:
+        import charset_normalizer
+        candidates = {match.encoding for match in charset_normalizer.from_bytes(data)}
+    except Exception:  # noqa: BLE001 - no better guess than MarkItDown's own
+        return None
+    return code_page if code_page in candidates else None
 
 
 def limits():
@@ -131,7 +234,11 @@ def convert(converter, path):
     """
     document = open_long_pdf(path)
     if document is None:
-        return converter.convert(path).text_content
+        charset = legacy_charset(path)
+        if charset is None:
+            return converter.convert_local(path).text_content
+        from markitdown import StreamInfo
+        return converter.convert_local(path, stream_info=StreamInfo(charset=charset)).text_content
 
     try:
         total = len(document)
@@ -236,6 +343,8 @@ def main():
         return describe_formats()
 
     switch_off_transcription()
+    read_csv_with_any_delimiter()
+    write_numbers_in_full()
     converter = MarkItDown(**limits())
     too_big = limit_errors()
 

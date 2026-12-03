@@ -14,6 +14,12 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
   MdPipe sube esos límites, porque los archivos son tuyos, y mantiene la protección contra bombas
   zip. Todo lo demás sale exactamente igual que con 0.1.9. El primer arranque después de
   actualizar reinstala el motor una vez.
+- **Los CSV de Excel en español salen como tabla.** Ese Excel separa las columnas con punto y
+  coma, MarkItDown solo entendía comas y cada fila acababa en una sola celda. MdPipe ahora detecta
+  el separador. Los archivos de texto antiguos que no son UTF-8 también conservan las tildes: en
+  un archivo corto, José Muñoz podía salir como José Muńoz.
+- **Los números de Excel conservan todas sus cifras.** 1234567.89 salía como 1.234568e+06, sin
+  los céntimos, y 3 como 3.000000e+00.
 - **El audio sale como Omitido, en gris.** MdPipe no manda el audio a Google para transcribirlo,
   y un archivo que se deja fuera a propósito no es un error. El motivo aparece al pasar el ratón
   por encima, y ya no se ofrece convertirlo otra vez.
