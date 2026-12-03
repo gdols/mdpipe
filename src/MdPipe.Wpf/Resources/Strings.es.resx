@@ -151,4 +151,6 @@ El primer arranque necesita internet para descargar de python.org y PyPI. En una
   <data name="WhatsNew" xml:space="preserve"><value>Novedades</value></data>
   <data name="WhatsNewTitle" xml:space="preserve"><value>Novedades de MdPipe</value></data>
   <data name="ReleaseDateFormat" xml:space="preserve"><value>d 'de' MMMM 'de' yyyy</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>English</value></data>
+  <data name="SwitchLanguageTip" xml:space="preserve"><value>Mostrar MdPipe en inglés</value></data>
 </root>

@@ -17,6 +17,8 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
 - **El audio sale como Omitido, en gris.** MdPipe no manda el audio a Google para transcribirlo,
   y un archivo que se deja fuera a propósito no es un error. El motivo aparece al pasar el ratón
   por encima, y ya no se ofrece convertirlo otra vez.
+- **Español o inglés, como prefieras.** Un enlace abajo cambia el idioma esté Windows en el que
+  esté, y MdPipe lo recuerda. Antes seguía el idioma de Windows y nada más.
 - **Novedades.** Un enlace abajo de la ventana enseña cada versión, su fecha y lo que cambió.
   Después de una actualización lleva un punto hasta que lo abres.
 - **Correcciones de seguridad de las últimas actualizaciones de .NET.** El exe lleva su propia

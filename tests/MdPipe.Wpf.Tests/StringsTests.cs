@@ -28,6 +28,30 @@ public sealed class StringsTests : IDisposable
         Strings.ConvertToMarkdown.Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("es", "Convertir a Markdown")]
+    [InlineData("en", "Convert to Markdown")]
+    [InlineData("fr", "Convert to Markdown")]   // not one MdPipe has: left as it was
+    [InlineData(null, "Convert to Markdown")]   // nothing chosen: follows Windows
+    public void APickedLanguage_OverridesWindows(string? picked, string expected)
+    {
+        Strings.Culture = new CultureInfo("en");
+
+        InterfaceLanguage.Apply(picked);
+
+        Strings.ConvertToMarkdown.Should().Be(expected);
+    }
+
+    [Fact]
+    public void TheLanguageLink_IsNamedInTheLanguageItSwitchesTo()
+    {
+        Strings.Culture = new CultureInfo("es");
+        Strings.SwitchLanguage.Should().Be("English");
+
+        Strings.Culture = new CultureInfo("en");
+        Strings.SwitchLanguage.Should().Be("Español");
+    }
+
     [Fact]
     public void EverySpanishStringIsTranslated()
     {

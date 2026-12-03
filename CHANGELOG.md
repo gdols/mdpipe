@@ -20,6 +20,8 @@ that line here first and copying it across.
 - **Audio shows as Skipped, in grey.** MdPipe doesn't send audio to Google to transcribe it, and
   a file left out on purpose is not an error. The reason is there when you point at it, and it is
   no longer offered for converting again.
+- **Spanish or English, your choice.** A link at the bottom switches the language whatever
+  Windows is set to, and MdPipe remembers it. It used to follow Windows and nothing else.
 - **What's new.** A link at the bottom of the window lists every version, its date and what it
   changed. After an update it shows a dot until you open it.
 - **Security fixes from the latest .NET updates.** The exe carries its own copy of .NET, so

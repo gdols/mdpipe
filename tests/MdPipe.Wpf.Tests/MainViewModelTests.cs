@@ -384,6 +384,19 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task SwitchingLanguage_RewritesTheStatusAndIsRemembered()
+    {
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        vm.StatusMessage.Should().StartWith("Ready");
+
+        vm.SetLanguage("es");
+
+        vm.StatusMessage.Should().StartWith("Listo", "the status was written in English and is written again");
+        UserSettings.Load(Path.Combine(_dir, "settings.json")).Language.Should().Be("es");
+    }
+
+    [Fact]
     public void AFirstInstall_HasNothingNewToPointAt()
     {
         BuildSut().HasUnseenNews.Should().BeFalse();

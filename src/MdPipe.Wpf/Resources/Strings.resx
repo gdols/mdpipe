@@ -151,4 +151,6 @@ The first run needs internet to download from python.org and PyPI. On a company 
   <data name="WhatsNew" xml:space="preserve"><value>What's new</value></data>
   <data name="WhatsNewTitle" xml:space="preserve"><value>What's new in MdPipe</value></data>
   <data name="ReleaseDateFormat" xml:space="preserve"><value>MMMM d, yyyy</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>Español</value></data>
+  <data name="SwitchLanguageTip" xml:space="preserve"><value>Show MdPipe in Spanish</value></data>
 </root>

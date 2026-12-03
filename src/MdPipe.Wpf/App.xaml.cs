@@ -79,6 +79,9 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // Before any window or text is built, so all of it comes out in the language chosen.
+        InterfaceLanguage.Apply(_host.Services.GetRequiredService<UserSettings>().Language);
+
         // Windows will not delete a running executable, so the version replaced by the last update
         // is still sitting next to this one. Now is the first moment it can go.
         _host.Services.GetRequiredService<IAppUpdateInstaller>().CleanUpPreviousUpdate();

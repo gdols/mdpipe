@@ -251,6 +251,14 @@
                 <Hyperlink Click="HelpButton_Click" Foreground="{StaticResource Accent}"
                            TextDecorations="None"><Run Text="{res:Str About}" /></Hyperlink>
             </TextBlock>
+            <TextBlock Text="·" FontSize="12" Margin="10,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource TextMuted}" />
+            <!-- Named in its own language, for whoever can't read the one on screen. -->
+            <TextBlock FontSize="12" VerticalAlignment="Center" ToolTip="{res:Str SwitchLanguageTip}">
+                <Hyperlink Click="LanguageLink_Click" Foreground="{StaticResource Accent}"
+                           IsEnabled="{Binding CanSwitchLanguage}"
+                           TextDecorations="None"><Run Text="{res:Str SwitchLanguage}" /></Hyperlink>
+            </TextBlock>
         </StackPanel>
     </Grid>
 </Window>

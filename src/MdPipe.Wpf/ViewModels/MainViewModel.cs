@@ -151,6 +151,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             {
                 OnPropertyChanged(nameof(CanConvert));
                 OnPropertyChanged(nameof(ShowReinstall));
+                OnPropertyChanged(nameof(CanSwitchLanguage));
                 CommandManagerRefresh();
             }
         }
@@ -172,7 +173,38 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
     public string StatusMessage
     {
         get => _statusMessage;
-        private set => SetProperty(ref _statusMessage, value);
+        private set
+        {
+            SetProperty(ref _statusMessage, value);
+            _statusAgain = null;
+        }
+    }
+
+    /// <summary>
+    /// How to write the current status again, so it follows a change of language. Null when the text
+    /// came from somewhere that can't be asked twice, like a line of setup progress.
+    /// </summary>
+    private Func<string>? _statusAgain = () => Strings.Starting;
+
+    private void SetStatus(Func<string> text)
+    {
+        StatusMessage = text();
+        _statusAgain = text;
+    }
+
+    /// <summary>Switching rebuilds the window, which is not something to do halfway through a job.</summary>
+    public bool CanSwitchLanguage => !IsBusy;
+
+    /// <summary>
+    /// Shows the interface in the other language from now on, whatever Windows is set to. The window
+    /// rebuilds itself to pick up its labels; this rewrites the status, the one text already written.
+    /// </summary>
+    public void SetLanguage(string code)
+    {
+        _settings.Language = code;
+        _settings.Save();
+        InterfaceLanguage.Apply(code);
+        if (_statusAgain is { } again) SetStatus(again);
     }
 
     public string? OutputFolder
@@ -217,7 +249,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
 
     private async Task ReinstallAsync()
     {
-        StatusMessage = Strings.Reinstalling;
+        SetStatus(() => Strings.Reinstalling);
         await PrepareEnvironmentAsync(forceReinstall: true);
     }
 
@@ -238,7 +270,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             var result = await Task.Run(() => _setupOrchestrator.RunAsync(forceReinstall, progress));
 
             IsReady = true;
-            StatusMessage = string.Format(Strings.ReadyWithVersion, result.Version);
+            SetStatus(() => string.Format(Strings.ReadyWithVersion, result.Version));
 
             // Came back with the setup, so it cost nothing extra and works the same offline.
             announced = result.App;
@@ -248,7 +280,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
         {
             _logger.LogWarning(ex, "No usable Python and none could be set up.");
             IsReady = false;
-            StatusMessage = Strings.PythonMissingStatus;
+            SetStatus(() => Strings.PythonMissingStatus);
             _dialogs.ShowMessage(Strings.PythonMissingBody, Strings.PythonMissingTitle, DialogKind.Warning);
         }
         catch (PythonEnvironmentException ex)
@@ -257,7 +289,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             if (!await UsableEnvironmentSurvivedAsync())
             {
                 IsReady = false;
-                StatusMessage = Strings.SetupUnfinishedStatus;
+                SetStatus(() => Strings.SetupUnfinishedStatus);
                 _dialogs.ShowMessage(
                     string.Format(Strings.SetupUnfinishedBody, ex.Message) + LogHint,
                     Strings.SetupUnfinishedTitle, DialogKind.Warning);
@@ -269,7 +301,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             if (!await UsableEnvironmentSurvivedAsync())
             {
                 IsReady = false;
-                StatusMessage = Strings.PrepareFailedStatus;
+                SetStatus(() => Strings.PrepareFailedStatus);
                 _dialogs.ShowMessage(ex.Message + LogHint, Strings.PrepareFailedTitle, DialogKind.Error);
             }
         }
@@ -279,7 +311,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             if (!await UsableEnvironmentSurvivedAsync())
             {
                 IsReady = false;
-                StatusMessage = Strings.SetupFailedStatus;
+                SetStatus(() => Strings.SetupFailedStatus);
                 _dialogs.ShowMessage(
                     string.Format(Strings.SetupFailedBody, ex.Message) + LogHint,
                     Strings.SetupUnfinishedTitle, DialogKind.Error);
@@ -325,7 +357,8 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             if (!envInfo.IsReady || envInfo.InstalledMarkItDownVersion is null) return false;
 
             IsReady = true;
-            StatusMessage = string.Format(Strings.ReadyWithVersion, envInfo.InstalledMarkItDownVersion);
+            var version = envInfo.InstalledMarkItDownVersion;
+            SetStatus(() => string.Format(Strings.ReadyWithVersion, version));
             return true;
         }
         catch (Exception)
@@ -394,7 +427,8 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             added++;
         }
 
-        StatusMessage = Summarize(resolution, added, _statusBeforeScan);
+        var before = _statusBeforeScan;
+        SetStatus(() => Summarize(resolution, added, before));
     }
 
     /// <summary>
@@ -440,7 +474,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
 
         IsBusy = true;
         IsConverting = true;
-        StatusMessage = Strings.ConvertingFiles;
+        SetStatus(() => Strings.ConvertingFiles);
         _convertCts = new CancellationTokenSource();
         var cancelled = false;
 
@@ -512,14 +546,15 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
                 if (pending[i].Status == FileStatus.Converting)
                     pending[i].Status = FileStatus.Pending;
 
-            var renamedNote = renamed > 0 ? Count(renamed, Strings.RenamedNoteOne, Strings.RenamedNote) : "";
-            StatusMessage = (cancelled
+            var total = pending.Count;
+            SetStatus(() => (cancelled
                 ? Count(converted, Strings.CancelledCountOne, Strings.CancelledCount)
-                : converted == pending.Count
+                : converted == total
                     ? Count(converted, Strings.DoneCountOne, Strings.DoneCount)
-                    : converted + skipped == pending.Count
+                    : converted + skipped == total
                         ? string.Format(Strings.DoneWithSkipped, converted, skipped)
-                        : string.Format(Strings.FinishedWithWarnings, converted, pending.Count)) + renamedNote;
+                        : string.Format(Strings.FinishedWithWarnings, converted, total))
+                + (renamed > 0 ? Count(renamed, Strings.RenamedNoteOne, Strings.RenamedNote) : ""));
         }
         finally
         {

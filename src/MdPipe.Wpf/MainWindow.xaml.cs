@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Globalization;
+using System.Windows;
 using System.Windows.Input;
 using MdPipe.Wpf.Resources;
 using MdPipe.Wpf.ViewModels;
@@ -83,5 +84,27 @@ public partial class MainWindow : Window
     private void HelpButton_Click(object sender, RoutedEventArgs e)
     {
         new AboutWindow { Owner = this }.ShowDialog();
+    }
+
+    private void LanguageLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } viewModel) return;
+
+        var current = Strings.Culture ?? CultureInfo.CurrentUICulture;
+        viewModel.SetLanguage(current.TwoLetterISOLanguageName == "es" ? "en" : "es");
+
+        // Labels are read when a window is built, so it is built again, in the same place and with
+        // the same list. The view model carries on as it was.
+        var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        var replacement = new MainWindow
+        {
+            DataContext = viewModel,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = bounds.Left, Top = bounds.Top, Width = bounds.Width, Height = bounds.Height
+        };
+        replacement.Show();
+        replacement.WindowState = WindowState;
+        Application.Current.MainWindow = replacement;
+        Close();
     }
 }
