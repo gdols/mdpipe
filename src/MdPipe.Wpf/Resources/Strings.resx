@@ -126,6 +126,7 @@ The first run needs internet to download from python.org and PyPI. On a company 
 {0}</value></data>
   <data name="StatePending" xml:space="preserve"><value>Pending</value></data>
   <data name="StateConverting" xml:space="preserve"><value>Converting…</value></data>
+  <data name="StateConvertingPages" xml:space="preserve"><value>Converting… {0} of {1} pages</value></data>
   <data name="StateConverted" xml:space="preserve"><value>Converted</value></data>
   <data name="StateError" xml:space="preserve"><value>Error: {0}</value></data>
   <data name="ChooseFilesTitle" xml:space="preserve"><value>Choose the files to convert</value></data>
@@ -145,4 +146,7 @@ The first run needs internet to download from python.org and PyPI. On a company 
   <data name="FormatsFromBundle" xml:space="preserve"><value>The formats MdPipe ships knowing about. Once it finishes setting itself up, this list comes straight from the engine on this computer.</value></data>
   <data name="FormatsCount" xml:space="preserve"><value>{0} formats.</value></data>
   <data name="FormatsNote" xml:space="preserve"><value>Dragging a file in converts it whatever its extension, so this list only limits what gets picked up when you drop a whole folder. Tick 'Try every file' to attempt those too and let the engine decide by what is inside them.</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>What's new</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>What's new in MdPipe</value></data>
+  <data name="ReleaseDateFormat" xml:space="preserve"><value>MMMM d, yyyy</value></data>
 </root>

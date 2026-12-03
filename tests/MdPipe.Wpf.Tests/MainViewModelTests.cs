@@ -366,6 +366,49 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void AFirstInstall_HasNothingNewToPointAt()
+    {
+        BuildSut().HasUnseenNews.Should().BeFalse();
+    }
+
+    [Fact]
+    public void AfterAnUpdate_WhatsNewIsMarkedUntilItIsOpened()
+    {
+        // An earlier MdPipe left its engine here and never saved a preference, the usual case for
+        // anyone updating from 0.9.1.
+        Directory.CreateDirectory(Path.Combine(_dir, "venv"));
+
+        var vm = BuildSut();
+        vm.HasUnseenNews.Should().BeTrue();
+
+        vm.MarkNewsSeen();
+
+        vm.HasUnseenNews.Should().BeFalse();
+        BuildSut().HasUnseenNews.Should().BeFalse("it is remembered for the next launch");
+    }
+
+    [Fact]
+    public void TheNextUpdate_MarksWhatsNewAgain()
+    {
+        File.WriteAllText(Path.Combine(_dir, "settings.json"), """{"NewsSeenFor":"0.3.0"}""");
+
+        BuildSut().HasUnseenNews.Should().BeTrue();
+    }
+
+    [Fact]
+    public void ALongPdf_ShowsHowFarItHasGot()
+    {
+        var file = new FileItemViewModel(@"C:\docs\book.pdf") { Status = FileStatus.Converting };
+
+        file.Pages = new ConversionProgress(400, 800);
+        file.StatusText.Should().Be("Converting… 400 of 800 pages");
+
+        file.Status = FileStatus.Done;
+        file.Status = FileStatus.Converting;
+        file.StatusText.Should().Be("Converting…", "converting it again starts without the last run's pages");
+    }
+
+    [Fact]
     public void ChoosingAnOutputFolder_RemembersItForNextTime()
     {
         var settingsPath = Path.Combine(_dir, "settings.json");

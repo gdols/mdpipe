@@ -109,6 +109,60 @@ public sealed class MarkItDownConverterBatchTests : IDisposable
         results[2].Success.Should().BeTrue("the stuck worker is replaced rather than waited on again");
     }
 
+    /// <summary>Keeps every report, in order. Progress&lt;T&gt; would post them to the thread pool.</summary>
+    private sealed class Recorder : IProgress<ConversionProgress>
+    {
+        public List<ConversionProgress> Reports { get; } = [];
+        public void Report(ConversionProgress value) { lock (Reports) Reports.Add(value); }
+    }
+
+    [Fact]
+    public async Task ALongPdf_ReportsEachPieceAndStillGivesOneAnswer()
+    {
+        using var worker = FakeWorker.InPieces(_dir, pieces: 3, secondsEach: 0);
+        var progress = new Recorder();
+        var requests = new[]
+        {
+            ConversionRequest.FromFile(Document("book.pdf"), null, progress),
+            ConversionRequest.FromFile(Document("next.pdf"), null)
+        };
+
+        var results = await RunAsync(Converter(worker), requests);
+
+        results.Should().HaveCount(2).And.OnlyContain(r => r.Success);
+        results.Select(r => r.MarkdownContent).Should().Equal("# book.pdf", "# next.pdf");
+        progress.Reports.Should().Equal(
+            new ConversionProgress(0, 300), new ConversionProgress(100, 300), new ConversionProgress(200, 300));
+    }
+
+    [Fact]
+    public async Task ALongPdf_GetsTheTimeoutPerPieceNotForTheWholeFile()
+    {
+        // Four pieces of a second each is four seconds in all, past the timeout, and still fine:
+        // the worker keeps saying it is alive. Before this, an 800-page book on a slow computer
+        // simply failed at the five minute mark.
+        using var worker = FakeWorker.InPieces(_dir, pieces: 4, secondsEach: 1);
+        var requests = new[] { ConversionRequest.FromFile(Document("book.pdf"), null) };
+
+        var results = await RunAsync(Converter(worker, TimeSpan.FromSeconds(2.5)), requests);
+
+        results.Should().ContainSingle().Which.Success.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ALongPdfThatGoesQuiet_IsStillGivenUpOn()
+    {
+        using var worker = FakeWorker.QuietAfterOnePiece(_dir);
+        var requests = new[] { "stuck.pdf", "after.pdf" }
+            .Select(n => ConversionRequest.FromFile(Document(n), null)).ToList();
+
+        var results = await RunAsync(Converter(worker, TimeSpan.FromSeconds(2)), requests);
+
+        results.Should().HaveCount(2);
+        results[0].ErrorMessage.Should().Contain("Timed out");
+        results[1].Success.Should().BeTrue();
+    }
+
     [Fact]
     public async Task AnUnreadableReply_FailsThatFileWithoutLosingTheBatch()
     {

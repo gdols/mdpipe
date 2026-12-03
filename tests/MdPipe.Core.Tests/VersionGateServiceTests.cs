@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using MdPipe.Core.Exceptions;
 using MdPipe.Core.Models;
 using MdPipe.Core.Services;
@@ -90,6 +90,7 @@ public class VersionGateServiceTests
     [InlineData("0.1.7", "0.1.7", 0)]
     [InlineData("0.1", "0.1.0", 0)]        // shorter release pads with zeros
     [InlineData("0.1.10", "0.1.9", 1)]     // numeric, not lexicographic
+    [InlineData("0.10.0", "0.9.1", 1)]     // MdPipe 0.10.0 has to reach people on 0.9.1
     [InlineData("v0.1.7", "0.1.7", 0)]     // tolerated "v" prefix
     public void Compare_PlainReleases_OrdersNumerically(string left, string right, int expectedSign)
     {

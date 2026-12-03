@@ -8,6 +8,10 @@ per line from stdout.
     {"path": "C:\\docs\\report.pdf", "ok": true,  "markdown": "..."}
     {"path": "C:\\docs\\broken.xlsx", "ok": false, "error": "File is not a zip file"}
 
+A long PDF is converted in pieces, and before each one the worker says how far it has got:
+
+    {"path": "C:\\docs\\book.pdf", "progress": {"done": 200, "total": 800}}
+
 JSON because converted Markdown can contain anything, newlines and quotes included.
 
 Run with --formats it does a different job: it reports what the installed MarkItDown can read, so
@@ -17,6 +21,7 @@ Every conversion is wrapped, so a document that blows up is reported and the nex
 Only a hard crash ends the loop, and MdPipe restarts the worker when it sees the pipe close.
 """
 
+import io
 import json
 import sys
 
@@ -31,6 +36,10 @@ NO_TRANSCRIPTION = (
 # their extensions out. Audio, for the reason above. Images, because without OCR, exiftool or an
 # LLM, MarkItDown gets nothing out of them. A file named explicitly is still tried.
 LEFT_OUT = {"AudioConverter", "ImageConverter"}
+
+# Pages per piece when a long PDF is converted in parts. On a dense book that is about half a
+# minute each, so MdPipe can show progress and its timeout counts per piece, not per book.
+PDF_PIECE_PAGES = 100
 
 
 class AudioNotTranscribed(Exception):
@@ -47,6 +56,93 @@ def switch_off_transcription():
         raise AudioNotTranscribed(NO_TRANSCRIPTION)
 
     _audio_converter.transcribe_audio = refuse
+
+
+def limits():
+    """MarkItDown 0.1.10 caps PDFs at about 2 million characters and Office files at 128 MB
+    unpacked. Fine for a server taking files from strangers, but these are the user's own files,
+    so the caps go up. The zip bomb check (compression ratio) keeps its default."""
+    try:
+        from markitdown import ArchiveLimits, PdfLimits
+    except ImportError:
+        return {}   # 0.1.9 and older have no limits to raise
+
+    return {
+        "pdf_limits": PdfLimits(
+            max_input_bytes=1024 * 1024 * 1024,
+            max_chars_per_page=1_000_000,
+            max_total_chars=100_000_000,
+            max_output_chars=50_000_000,
+        ),
+        "archive_limits": ArchiveLimits(
+            max_member_bytes=512 * 1024 * 1024,
+            max_total_bytes=2 * 1024 * 1024 * 1024,
+            max_entries=100_000,
+        ),
+    }
+
+
+def limit_errors():
+    try:
+        from markitdown import ResourceLimitExceeded
+        return (ResourceLimitExceeded,)
+    except ImportError:
+        return ()
+
+
+def open_long_pdf(path):
+    """The PDF opened with pypdfium2 (installed with pdfplumber) if it is long enough to convert
+    in pieces, otherwise None and it is converted whole. Anything pypdfium2 can't open, encrypted
+    PDFs included, also goes the old way and MarkItDown reports it as it always has."""
+    if not path.lower().endswith(".pdf"):
+        return None
+
+    try:
+        import pypdfium2 as pdfium
+        document = pdfium.PdfDocument(path)
+    except Exception:  # noqa: BLE001 - anything here just means "convert it whole"
+        return None
+
+    if len(document) <= PDF_PIECE_PAGES:
+        document.close()
+        return None
+    return document
+
+
+def cut(document, first, last):
+    import pypdfium2 as pdfium
+
+    piece = pdfium.PdfDocument.new()
+    try:
+        piece.import_pages(document, list(range(first, last)))
+        buffer = io.BytesIO()
+        piece.save(buffer)
+    finally:
+        piece.close()
+    buffer.seek(0)
+    return buffer
+
+
+def convert(converter, path):
+    """Convert one file, a long PDF piece by piece.
+
+    MarkItDown separates PDF pages with a form feed, and a piece ends where a page ends, so the
+    pieces are joined with one. On text PDFs the result is the same as converting it whole.
+    """
+    document = open_long_pdf(path)
+    if document is None:
+        return converter.convert(path).text_content
+
+    try:
+        total = len(document)
+        parts = []
+        for first in range(0, total, PDF_PIECE_PAGES):
+            emit({"path": path, "progress": {"done": first, "total": total}})
+            piece = cut(document, first, min(first + PDF_PIECE_PAGES, total))
+            parts.append(converter.convert_stream(piece, file_extension=".pdf").text_content)
+        return "\f".join(parts)
+    finally:
+        document.close()
 
 
 def emit(payload):
@@ -140,7 +236,8 @@ def main():
         return describe_formats()
 
     switch_off_transcription()
-    converter = MarkItDown()
+    converter = MarkItDown(**limits())
+    too_big = limit_errors()
 
     for line in sys.stdin:
         path = line.strip()
@@ -148,8 +245,10 @@ def main():
             continue
 
         try:
-            result = converter.convert(path)
-            emit({"path": path, "ok": True, "markdown": result.text_content})
+            emit({"path": path, "ok": True, "markdown": convert(converter, path)})
+        except too_big as exc:
+            emit({"path": path, "ok": False, "final": True,
+                  "error": f"This file is too large for MarkItDown to convert: {one_line(exc)}."})
         except Exception as exc:  # noqa: BLE001 - one bad document must not end the batch
             # MarkItDown wraps what a converter raised in its own exception, so look at the text.
             # "final" tells MdPipe the message is already written for the user, not an engine error.

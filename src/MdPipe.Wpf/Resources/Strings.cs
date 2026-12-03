@@ -227,6 +227,9 @@ public static class Strings
     /// <summary>Converting…</summary>
     public static string StateConverting => Get("StateConverting");
 
+    /// <summary>Converting… {0} of {1} pages</summary>
+    public static string StateConvertingPages => Get("StateConvertingPages");
+
     /// <summary>Converted</summary>
     public static string StateConverted => Get("StateConverted");
 
@@ -283,4 +286,13 @@ public static class Strings
 
     /// <summary>Dragging a file in converts it whatever its extension, so this list only limits what ge...</summary>
     public static string FormatsNote => Get("FormatsNote");
+
+    /// <summary>What's new</summary>
+    public static string WhatsNew => Get("WhatsNew");
+
+    /// <summary>What's new in MdPipe</summary>
+    public static string WhatsNewTitle => Get("WhatsNewTitle");
+
+    /// <summary>MMMM d, yyyy (a date format, not text)</summary>
+    public static string ReleaseDateFormat => Get("ReleaseDateFormat");
 }

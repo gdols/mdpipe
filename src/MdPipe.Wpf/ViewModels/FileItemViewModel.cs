@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using MdPipe.Core.Models;
 using MdPipe.Wpf.Mvvm;
 using MdPipe.Wpf.Resources;
 
@@ -17,6 +18,7 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
     private FileStatus _status = FileStatus.Pending;
     private string? _outputPath;
     private string? _errorMessage;
+    private ConversionProgress? _pages;
 
     public string SourcePath { get; } = sourcePath;
     public string FileName => Path.GetFileName(SourcePath);
@@ -27,6 +29,8 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
         get => _status;
         set
         {
+            if (value == FileStatus.Converting) _pages = null;
+
             if (SetProperty(ref _status, value))
             {
                 OnPropertyChanged(nameof(StatusText));
@@ -51,11 +55,23 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
         }
     }
 
+    /// <summary>How far a long PDF has got. Only shown while it is converting.</summary>
+    public ConversionProgress? Pages
+    {
+        get => _pages;
+        set
+        {
+            if (SetProperty(ref _pages, value))
+                OnPropertyChanged(nameof(StatusText));
+        }
+    }
+
     public bool IsDone => Status == FileStatus.Done;
 
     public string StatusText => Status switch
     {
         FileStatus.Pending => Strings.StatePending,
+        FileStatus.Converting when Pages is { } p => string.Format(Strings.StateConvertingPages, p.PagesDone, p.PagesTotal),
         FileStatus.Converting => Strings.StateConverting,
         FileStatus.Done => Strings.StateConverted,
         FileStatus.Error => string.Format(Strings.StateError, ErrorMessage),

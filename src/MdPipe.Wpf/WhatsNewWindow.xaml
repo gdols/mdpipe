@@ -1,0 +1,35 @@
+﻿<Window x:Class="MdPipe.Wpf.WhatsNewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:MdPipe.Wpf.Resources"
+        Title="{res:Str WhatsNewTitle}"
+        Width="520" Height="600"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Background}"
+        Icon="/MdPipe;component/Assets/icon.png"
+        FontFamily="Segoe UI">
+
+    <Border Margin="26" Background="{StaticResource Surface}" CornerRadius="14"
+            BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="28,24,12,20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="{res:Str WhatsNewTitle}" FontSize="20" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimary}" Margin="0,0,16,14" />
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0"
+                          Focusable="False">
+                <StackPanel x:Name="Releases" />
+            </ScrollViewer>
+
+            <Button Grid.Row="2" Content="{res:Str Close}" Style="{StaticResource GhostButton}"
+                    HorizontalAlignment="Right" Margin="0,16,16,0"
+                    IsCancel="True" Click="Close_Click" />
+        </Grid>
+    </Border>
+</Window>

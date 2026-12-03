@@ -24,7 +24,8 @@ public sealed class MarkItDownConverter(
 {
     /// <summary>
     /// Deliberately generous: a large document can legitimately take minutes, so this is a "something
-    /// is stuck" threshold, not a performance budget. Overridable so its test doesn't take five.
+    /// is stuck" threshold, not a performance budget. Long PDFs report progress between pieces and
+    /// each report starts the clock again. Overridable so its test doesn't take five.
     /// </summary>
     private readonly TimeSpan _perFileTimeout = perFileTimeout ?? TimeSpan.FromMinutes(5);
 
@@ -87,33 +88,48 @@ public sealed class MarkItDownConverter(
     private async Task<(ConversionResult Result, bool WorkerLost)> ConvertOneAsync(
         Worker worker, ConversionRequest request, CancellationToken cancellationToken)
     {
-        string? line;
-        try
-        {
-            line = await worker.RequestAsync(request.SourcePath, _perFileTimeout, cancellationToken);
-        }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            logger.LogWarning("Conversion of {File} timed out after {Minutes} minutes", request.SourcePath, _perFileTimeout.TotalMinutes);
-            return (ConversionResult.Fail($"Timed out after {_perFileTimeout.TotalMinutes:0} minutes."), true);
-        }
-
-        if (line is null)
-        {
-            var detail = worker.LastError;
-            logger.LogWarning("The conversion worker stopped while handling {File}. {Detail}", request.SourcePath, detail);
-            return (ConversionResult.Fail(SummarizeError(detail, worker.ExitCode)), true);
-        }
-
         WorkerResponse? response;
-        try
+        var sent = false;
+
+        while (true)
         {
-            response = JsonSerializer.Deserialize<WorkerResponse>(line, JsonOptions);
-        }
-        catch (JsonException ex)
-        {
-            logger.LogWarning(ex, "Could not read the worker's reply for {File}", request.SourcePath);
-            return (ConversionResult.Fail("The conversion worker sent an unreadable reply."), true);
+            string? line;
+            try
+            {
+                line = sent
+                    ? await worker.ReadAsync(_perFileTimeout, cancellationToken)
+                    : await worker.RequestAsync(request.SourcePath, _perFileTimeout, cancellationToken);
+                sent = true;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                logger.LogWarning("Conversion of {File} timed out after {Minutes} minutes", request.SourcePath, _perFileTimeout.TotalMinutes);
+                return (ConversionResult.Fail($"Timed out after {_perFileTimeout.TotalMinutes:0} minutes."), true);
+            }
+
+            if (line is null)
+            {
+                var detail = worker.LastError;
+                logger.LogWarning("The conversion worker stopped while handling {File}. {Detail}", request.SourcePath, detail);
+                return (ConversionResult.Fail(SummarizeError(detail, worker.ExitCode)), true);
+            }
+
+            try
+            {
+                response = JsonSerializer.Deserialize<WorkerResponse>(line, JsonOptions);
+            }
+            catch (JsonException ex)
+            {
+                logger.LogWarning(ex, "Could not read the worker's reply for {File}", request.SourcePath);
+                return (ConversionResult.Fail("The conversion worker sent an unreadable reply."), true);
+            }
+
+            if (response?.Progress is not { } progress) break;
+
+            // Not the answer yet, just a long PDF saying how far it has got.
+            if (progress.Done == 0)
+                logger.LogInformation("Converting {File} in pieces, {Total} pages", request.SourcePath, progress.Total);
+            request.Progress?.Report(new ConversionProgress(progress.Done, progress.Total));
         }
 
         if (response is null || !response.Ok)
@@ -192,7 +208,11 @@ public sealed class MarkItDownConverter(
         };
 
     /// <param name="Final">The error is MdPipe's own wording for the user, shown as it is.</param>
-    private sealed record WorkerResponse(string? Path, bool Ok, string? Markdown, string? Error, bool Final = false);
+    /// <param name="Progress">Set on the in-between messages of a long PDF, never on the answer.</param>
+    private sealed record WorkerResponse(
+        string? Path, bool Ok, string? Markdown, string? Error, bool Final = false, WorkerProgress? Progress = null);
+
+    private sealed record WorkerProgress(int Done, int Total);
 
     /// <summary>One running worker process, and the plumbing to talk to it safely.</summary>
     private sealed class Worker : IDisposable
@@ -278,6 +298,22 @@ public sealed class MarkItDownConverter(
             catch (Exception ex) when (ex is IOException or ObjectDisposedException)
             {
                 return null;   // Writing to a dead worker is just another way of it dying.
+            }
+        }
+
+        /// <summary>The next line for the path already sent, with a fresh timeout.</summary>
+        public async Task<string?> ReadAsync(TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            using var timed = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timed.CancelAfter(timeout);
+
+            try
+            {
+                return await _process.StandardOutput.ReadLineAsync(timed.Token);
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+            {
+                return null;
             }
         }
 

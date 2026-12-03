@@ -80,6 +80,25 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
 
         if (!string.IsNullOrEmpty(_settings.OutputFolder) && Directory.Exists(_settings.OutputFolder))
             _outputFolder = _settings.OutputFolder;
+
+        // A first install has nothing new to point at, so only an update lights up What's new.
+        if (_settings.NewsSeenFor is null && !_settings.RanBefore && runningVersion is not null)
+        {
+            _settings.NewsSeenFor = runningVersion;
+            _settings.Save();
+        }
+    }
+
+    /// <summary>This version's What's new hasn't been opened yet.</summary>
+    public bool HasUnseenNews => _runningVersion is not null && _settings.NewsSeenFor != _runningVersion;
+
+    public void MarkNewsSeen()
+    {
+        if (!HasUnseenNews) return;
+
+        _settings.NewsSeenFor = _runningVersion;
+        _settings.Save();
+        OnPropertyChanged(nameof(HasUnseenNews));
     }
 
     public ObservableCollection<FileItemViewModel> Files { get; } = [];
@@ -436,7 +455,9 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             {
                 pending[i].ErrorMessage = null;
                 if (plan[i].Renamed) renamed++;
-                requests.Add(ConversionRequest.FromFile(pending[i].SourcePath, plan[i].FullPath));
+                var file = pending[i];
+                requests.Add(ConversionRequest.FromFile(file.SourcePath, plan[i].FullPath,
+                    new Progress<ConversionProgress>(p => file.Pages = p)));
             }
 
             var index = 0;

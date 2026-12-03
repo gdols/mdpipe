@@ -74,6 +74,12 @@ public partial class MainWindow : Window
         new FormatsWindow(ViewModel.Formats) { Owner = this }.ShowDialog();
     }
 
+    private void WhatsNewLink_Click(object sender, RoutedEventArgs e)
+    {
+        new WhatsNewWindow { Owner = this }.ShowDialog();
+        ViewModel?.MarkNewsSeen();
+    }
+
     private void HelpButton_Click(object sender, RoutedEventArgs e)
     {
         new AboutWindow { Owner = this }.ShowDialog();

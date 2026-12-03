@@ -117,6 +117,23 @@ public sealed class WindowBindingTests : IDisposable
         OnUiThread(() => ForceLayout(new AboutWindow()));
     }
 
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void TheWhatsNewWindowOpens(string culture)
+    {
+        var previous = MdPipe.Wpf.Resources.Strings.Culture;
+        MdPipe.Wpf.Resources.Strings.Culture = new System.Globalization.CultureInfo(culture);
+        try
+        {
+            OnUiThread(() => ForceLayout(new WhatsNewWindow()));
+        }
+        finally
+        {
+            MdPipe.Wpf.Resources.Strings.Culture = previous;
+        }
+    }
+
     [Fact]
     public void TheFormatsWindowOpens()
     {

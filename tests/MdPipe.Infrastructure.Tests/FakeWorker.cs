@@ -90,6 +90,26 @@ public sealed class FakeWorker : IConversionWorkerSource, IDisposable
             reply(path=path, ok=True, markdown="# " + os.path.basename(path))
         """);
 
+    /// <summary>Works like a long PDF: a progress line before each piece, then the answer.</summary>
+    public static FakeWorker InPieces(string folder, int pieces, double secondsEach) => new(folder,
+        $$"""
+        for path in paths():
+            for i in range({{pieces}}):
+                reply(path=path, progress={"done": i * 100, "total": {{pieces * 100}}})
+                time.sleep({{secondsEach.ToString(System.Globalization.CultureInfo.InvariantCulture)}})
+            reply(path=path, ok=True, markdown="# " + os.path.basename(path))
+        """);
+
+    /// <summary>Starts a long PDF, says so once, and then never answers.</summary>
+    public static FakeWorker QuietAfterOnePiece(string folder) => new(folder,
+        """
+        for path in paths():
+            if os.path.basename(path) == "stuck.pdf":
+                reply(path=path, progress={"done": 0, "total": 800})
+                time.sleep(600)
+            reply(path=path, ok=True, markdown="# " + os.path.basename(path))
+        """);
+
     /// <summary>Replies with something that is not JSON at all.</summary>
     public static FakeWorker Babbling(string folder) => new(folder,
         """

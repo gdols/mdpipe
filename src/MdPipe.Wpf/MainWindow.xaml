@@ -236,10 +236,21 @@
                     Command="{Binding ConvertCommand}" />
         </Grid>
 
-        <TextBlock Grid.Row="7" HorizontalAlignment="Center" Margin="0,16,0,0"
-                   FontSize="12" Foreground="{StaticResource TextMuted}">
-            <Hyperlink Click="HelpButton_Click" Foreground="{StaticResource Accent}"
-                       TextDecorations="None"><Run Text="{res:Str About}" /></Hyperlink>
-        </TextBlock>
+        <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+            <TextBlock FontSize="12" VerticalAlignment="Center">
+                <Hyperlink Click="WhatsNewLink_Click" Foreground="{StaticResource Accent}"
+                           TextDecorations="None"><Run Text="{res:Str WhatsNew}" /></Hyperlink>
+            </TextBlock>
+            <!-- After an update, until the window has been opened once. -->
+            <Ellipse Width="6" Height="6" Fill="{StaticResource Accent}" Margin="3,0,0,7"
+                     VerticalAlignment="Center"
+                     Visibility="{Binding HasUnseenNews, Converter={StaticResource BoolToVis}}" />
+            <TextBlock Text="·" FontSize="12" Margin="10,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource TextMuted}" />
+            <TextBlock FontSize="12" VerticalAlignment="Center">
+                <Hyperlink Click="HelpButton_Click" Foreground="{StaticResource Accent}"
+                           TextDecorations="None"><Run Text="{res:Str About}" /></Hyperlink>
+            </TextBlock>
+        </StackPanel>
     </Grid>
 </Window>

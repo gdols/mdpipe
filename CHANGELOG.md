@@ -1,11 +1,28 @@
 ﻿# Changelog
 
-What changed in each release, in plain terms. The one-line summary that MdPipe itself shows
-when a newer version exists comes from `app.notes` in
-[the manifest](manifest/markitdown-compat.json), so it is worth writing that line here first
-and copying it across.
+What changed in each release, in plain terms. MdPipe shows this file in its What's new window,
+and [CHANGELOG.es.md](CHANGELOG.es.md) on a Windows in Spanish, so every entry goes in both, under
+a `## version - date` heading. The one-line summary that MdPipe shows when a newer version exists
+comes from `app.notes` in [the manifest](manifest/markitdown-compat.json), so it is worth writing
+that line here first and copying it across.
 
-## 0.9.1
+## 0.10.0 - 2026-12-03
+
+- **Long PDFs are converted in parts.** A book of several hundred pages now goes 100 pages at a
+  time and is joined back into a single `.md`, and the list shows how far it has got ("400 of 800
+  pages"). A PDF that took more than five minutes used to fail with a timeout; now the limit
+  counts per part. On the test books the result is identical to converting them whole.
+- **MarkItDown 0.1.10.** It brings size limits meant for servers that take files from strangers,
+  and with them a 400-page PDF or a Word file full of photos would no longer convert. MdPipe
+  raises those limits, since the files are yours, and keeps the protection against zip bombs.
+  Everything else comes out exactly as with 0.1.9. The first launch after updating reinstalls
+  the engine once.
+- **What's new.** A link at the bottom of the window lists every version, its date and what it
+  changed. After an update it shows a dot until you open it.
+- **Security fixes from the latest .NET updates.** The exe carries its own copy of .NET, so
+  Microsoft's fixes only reach you with a new MdPipe.
+
+## 0.9.1 - 2026-10-23
 
 - **Audio no longer leaves your computer.** MarkItDown transcribes audio by uploading it to
   Google, over plain HTTP, and nothing said so. MdPipe now doesn't transcribe audio at all and
@@ -26,7 +43,7 @@ and copying it across.
   is something to convert, a small log file is kept in `%APPDATA%\mdpipe` for when something
   goes wrong, and "1 file(s)" reads like a sentence now.
 
-## 0.9.0
+## 0.9.0 - 2026-09-29
 
 - **MarkItDown 0.1.8.** Around forty small fixes upstream: CSV files with a BOM, strikethrough
   and underlined text in Word, charts in PowerPoint, Outlook messages, equations and more. On
@@ -35,7 +52,7 @@ and copying it across.
 - **Python 3.14 works.** MarkItDown 0.1.7 could not be installed on it, so MdPipe used to skip
   it and download its own Python. If 3.14 is what you have, that download is gone now.
 
-## 0.8.0
+## 0.8.0 - 2026-09-16
 
 - **Fixed: any document whose path had an accent in it failed to convert.** Not just the file name,
   the whole path, so a Windows account called Muñoz or a folder called Año 2026 was enough for
@@ -50,7 +67,7 @@ and copying it across.
 - In the command line tool, converted text with accents prints correctly, and `convert` no longer
   depends on the online manifest to decide whether your engine is acceptable.
 
-## 0.7.1
+## 0.7.1 - 2026-09-16
 
 - **Fixed: a first run that failed on machines with Python 3.14.** MdPipe accepted any system Python
   from 3.10 upwards and built its environment on it, but MarkItDown's own dependencies do not go
@@ -63,7 +80,7 @@ and copying it across.
 - The message when that happens says what actually went wrong. It used to suggest checking the
   proxy, the firewall and the antivirus, which was the wrong place to look entirely.
 
-## 0.7.0
+## 0.7.0 - 2026-09-03
 
 Nothing here changes what MdPipe does. It is the round after shipping a release that would not
 open, and it is all about that not happening again.
@@ -81,7 +98,7 @@ open, and it is all about that not happening again.
   reported and the list already recorded is kept.
 - The window tests catch a binding that does not resolve, not just one that throws.
 
-## 0.6.1
+## 0.6.1 - 2026-08-24
 
 - **Fixes 0.6.0, which would not open.** The window failed to build and the app showed an error
   box instead of starting. One binding in the update bar pointed a two-way binding at a read-only
@@ -90,7 +107,7 @@ open, and it is all about that not happening again.
 - The windows are now built and laid out in the tests, so a release that cannot open cannot get
   out again.
 
-## 0.6.0
+## 0.6.0 - 2026-08-24
 
 - **MdPipe can update itself, if you say yes.** The notice now offers to do the work: it fetches
   the new version, checks it against the published checksum, replaces itself and restarts. It
@@ -101,7 +118,7 @@ open, and it is all about that not happening again.
   repository. A new engine arrives when a new MdPipe does. Setting it up also stopped depending
   on GitHub being reachable.
 
-## 0.5.0
+## 0.5.0 - 2026-08-24
 
 - **Dropping a folder no longer freezes the window.** The scan used to walk the whole tree on
   the interface thread: `Documents` took 4.6 seconds on the machine this was measured on, a
@@ -123,7 +140,7 @@ open, and it is all about that not happening again.
 - A weekly job now watches PyPI for new MarkItDown releases, converts sample documents with
   the new version and the validated one, and opens an issue with the differences.
 
-## 0.4.0
+## 0.4.0 - 2026-08-21
 
 - Batches are three to eight times faster: one engine process now serves a whole batch instead
   of paying two seconds of start-up per file. Five files went from 13.8 s to 4, twenty from
@@ -138,7 +155,7 @@ open, and it is all about that not happening again.
   do nothing at all.
 - A per-file timeout, so one pathological document can no longer hang a conversion forever.
 
-## 0.3.0
+## 0.3.0 - 2026-08-20
 
 - The CLI takes several inputs at once: files, folders and patterns, with `--recursive`.
 - A failed file no longer stops the rest, and the exit code tells a script whether everything
@@ -147,7 +164,7 @@ open, and it is all about that not happening again.
   so `2025\report.pdf` and `2026\report.pdf` both became `report.md`. This affected the desktop
   app too.
 
-## 0.2.0
+## 0.2.0 - 2026-08-05
 
 - Real progress during the first-run download, and a Cancel button for conversions.
 - Whole folders can be dropped on the window, subfolders included.
@@ -155,19 +172,19 @@ open, and it is all about that not happening again.
 - Fixed: the system proxy was detected but never passed to the downloader.
 - Fixed: reinstalling failed quietly on read-only files.
 
-## 0.1.2
+## 0.1.2 - 2026-07-01
 
 - Fixed: on a machine with a very old Python, MdPipe built on top of it and setup failed with a
   confusing "no matching distribution found". A system Python older than 3.10 is now ignored in
   favour of the bundled one.
 
-## 0.1.1
+## 0.1.1 - 2026-07-01
 
 - Fixed: first-run setup failed behind a corporate proxy, because pip does not pick up the
   Windows proxy on its own.
 - Setup failures now say what actually went wrong instead of blaming the connection.
 
-## 0.1.0
+## 0.1.0 - 2026-07-01
 
 First release. Portable Windows executable and a CLI, converting documents to Markdown through
 Microsoft MarkItDown, with no installer and no .NET or Python needed.
