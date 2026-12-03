@@ -25,3 +25,15 @@ jobs:
 
       - name: Test
         run: dotnet test -c Release --no-build
+
+  # The real worker on a real MarkItDown, in the same embedded Python the app downloads, for each
+  # engine version a client can have. The tests above use a fake worker and would not notice a new
+  # MarkItDown changing the output or refusing a file it used to read.
+  engine:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Convert the test documents with the real engine
+        shell: pwsh
+        run: ./tests/engine/run.ps1

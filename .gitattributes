@@ -9,3 +9,6 @@
 *.png  binary
 *.ico  binary
 *.zip  binary
+
+# Compared byte for byte with what the worker writes, so git must leave their line endings alone.
+tests/engine/expected/** -text

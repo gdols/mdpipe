@@ -54,6 +54,26 @@ than collected, so if you ever need to rebuild them:
 python tests/fixtures/make_fixtures.py
 ```
 
+### The real engine
+
+`dotnet test` talks to a fake worker. `tests/engine/run.ps1` runs the real `worker.py` on a real
+MarkItDown, in the same embedded Python the app downloads, once for the version the manifest pins
+and once for the one before it. The Markdown has to match `tests/engine/expected` exactly. CI runs
+it on every pull request; run it yourself whenever you touch `worker.py` or the manifest:
+
+```powershell
+./tests/engine/run.ps1
+```
+
+If the output changes on purpose, `./tests/engine/run.ps1 -Update` rewrites the expected files.
+Look at the diff before committing them.
+
+### The changelog
+
+The What's new window shows `CHANGELOG.md`, or `CHANGELOG.es.md` on a Windows in Spanish. Every
+release goes in both, under a `## version - date` heading, and the tests fail if the newest entry
+is not the version being built or the two files don't list the same releases.
+
 ## Not sure?
 
 Open an issue and ask.
