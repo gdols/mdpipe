@@ -104,6 +104,9 @@ public static class Strings
     /// <summary>Finished with warnings · {0}/{1} converted</summary>
     public static string FinishedWithWarnings => Get("FinishedWithWarnings");
 
+    /// <summary>Done · converted: {0} · skipped: {1}</summary>
+    public static string DoneWithSkipped => Get("DoneWithSkipped");
+
     /// <summary>· {0} renamed to avoid overwriting</summary>
     public static string RenamedNote => Get("RenamedNote");
 
@@ -235,6 +238,9 @@ public static class Strings
 
     /// <summary>Error: {0}</summary>
     public static string StateError => Get("StateError");
+
+    /// <summary>Skipped</summary>
+    public static string StateSkipped => Get("StateSkipped");
 
     /// <summary>Choose the files to convert</summary>
     public static string ChooseFilesTitle => Get("ChooseFilesTitle");

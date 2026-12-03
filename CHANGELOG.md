@@ -17,6 +17,9 @@ that line here first and copying it across.
   raises those limits, since the files are yours, and keeps the protection against zip bombs.
   Everything else comes out exactly as with 0.1.9. The first launch after updating reinstalls
   the engine once.
+- **Audio shows as Skipped, in grey.** MdPipe doesn't send audio to Google to transcribe it, and
+  a file left out on purpose is not an error. The reason is there when you point at it, and it is
+  no longer offered for converting again.
 - **What's new.** A link at the bottom of the window lists every version, its date and what it
   changed. After an update it shows a dot until you open it.
 - **Security fixes from the latest .NET updates.** The exe carries its own copy of .NET, so

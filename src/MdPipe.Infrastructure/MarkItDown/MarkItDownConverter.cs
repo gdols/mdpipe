@@ -132,6 +132,12 @@ public sealed class MarkItDownConverter(
             request.Progress?.Report(new ConversionProgress(progress.Done, progress.Total));
         }
 
+        if (response is { Ok: false, Skipped: true })
+        {
+            logger.LogInformation("Skipped {File}: {Reason}", request.SourcePath, response.Error);
+            return (ConversionResult.Skip(response.Error ?? "Skipped."), false);
+        }
+
         if (response is null || !response.Ok)
         {
             var reason = response?.Error ?? "unknown error";
@@ -208,9 +214,11 @@ public sealed class MarkItDownConverter(
         };
 
     /// <param name="Final">The error is MdPipe's own wording for the user, shown as it is.</param>
+    /// <param name="Skipped">Not converted on purpose, so not an error either.</param>
     /// <param name="Progress">Set on the in-between messages of a long PDF, never on the answer.</param>
     private sealed record WorkerResponse(
-        string? Path, bool Ok, string? Markdown, string? Error, bool Final = false, WorkerProgress? Progress = null);
+        string? Path, bool Ok, string? Markdown, string? Error, bool Final = false, bool Skipped = false,
+        WorkerProgress? Progress = null);
 
     private sealed record WorkerProgress(int Done, int Total);
 

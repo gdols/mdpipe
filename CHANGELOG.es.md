@@ -14,6 +14,9 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
   MdPipe sube esos límites, porque los archivos son tuyos, y mantiene la protección contra bombas
   zip. Todo lo demás sale exactamente igual que con 0.1.9. El primer arranque después de
   actualizar reinstala el motor una vez.
+- **El audio sale como Omitido, en gris.** MdPipe no manda el audio a Google para transcribirlo,
+  y un archivo que se deja fuera a propósito no es un error. El motivo aparece al pasar el ratón
+  por encima, y ya no se ofrece convertirlo otra vez.
 - **Novedades.** Un enlace abajo de la ventana enseña cada versión, su fecha y lo que cambió.
   Después de una actualización lleva un punto hasta que lo abres.
 - **Correcciones de seguridad de las últimas actualizaciones de .NET.** El exe lleva su propia

@@ -194,7 +194,7 @@
                                     <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="12.5"
                                                FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
                                                MaxWidth="260" TextTrimming="CharacterEllipsis"
-                                               ToolTip="{Binding StatusText}"
+                                               ToolTip="{Binding StatusTip}"
                                                Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
                                 </Grid>
                             </Border>

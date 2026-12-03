@@ -257,6 +257,29 @@ public sealed class MarkItDownConverterBatchTests : IDisposable
         results[0].ErrorMessage.Should().Be("MdPipe doesn't transcribe audio.");
     }
 
+    [Fact]
+    public async Task AFileLeftOutOnPurpose_IsSkippedNotFailed()
+    {
+        using var worker = FakeWorker.Refusing(_dir, "MdPipe doesn't transcribe audio.", final: true, skipped: true);
+
+        var results = await RunAsync(Converter(worker), [ConversionRequest.FromFile(Document("voice.wav"), null)]);
+
+        results[0].Skipped.Should().BeTrue();
+        results[0].Success.Should().BeFalse();
+        results[0].ErrorMessage.Should().Be("MdPipe doesn't transcribe audio.");
+    }
+
+    [Fact]
+    public async Task ARefusalThatIsNotASkip_IsStillAFailure()
+    {
+        using var worker = FakeWorker.Refusing(_dir, "This file is too large for MarkItDown to convert.", final: true);
+
+        var results = await RunAsync(Converter(worker), [ConversionRequest.FromFile(Document("huge.pdf"), null)]);
+
+        results[0].Skipped.Should().BeFalse();
+        results[0].ErrorMessage.Should().Be("This file is too large for MarkItDown to convert.");
+    }
+
     private async Task EmptyResultCheck(string markdown)
     {
         // What MarkItDown gives back for an image or a scanned PDF. It used to be written out and

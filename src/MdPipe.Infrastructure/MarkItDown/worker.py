@@ -251,9 +251,10 @@ def main():
                   "error": f"This file is too large for MarkItDown to convert: {one_line(exc)}."})
         except Exception as exc:  # noqa: BLE001 - one bad document must not end the batch
             # MarkItDown wraps what a converter raised in its own exception, so look at the text.
-            # "final" tells MdPipe the message is already written for the user, not an engine error.
+            # "final" tells MdPipe the message is already written for the user, not an engine error,
+            # and "skipped" that it was left out on purpose.
             if "AudioNotTranscribed" in str(exc):
-                emit({"path": path, "ok": False, "error": NO_TRANSCRIPTION, "final": True})
+                emit({"path": path, "ok": False, "error": NO_TRANSCRIPTION, "final": True, "skipped": True})
             else:
                 emit({"path": path, "ok": False, "error": one_line(exc)})
 

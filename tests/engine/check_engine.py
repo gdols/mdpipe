@@ -194,8 +194,8 @@ def main():
             check("the worker carries on after it", reply["ok"], str(reply.get("error")))
 
             reply, _ = w.convert(docs / "silencio.wav")
-            check("silencio.wav is refused", not reply["ok"] and reply.get("final") is True
-                  and reply.get("error") == worker.NO_TRANSCRIPTION, str(reply))
+            check("silencio.wav is skipped", not reply["ok"] and reply.get("final") is True
+                  and reply.get("skipped") is True and reply.get("error") == worker.NO_TRANSCRIPTION, str(reply))
 
             reply, _ = w.convert(docs / "blanco.png")
             check("blanco.png has no text", reply["ok"] and not reply["markdown"].strip(), str(reply))

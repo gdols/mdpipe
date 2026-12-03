@@ -120,6 +120,24 @@ public sealed class MainViewModelTests : IDisposable
         vm.ConvertCommand.CanExecute(null).Should().BeTrue();
     }
 
+    [Fact]
+    public async Task AnAudioFile_IsSkippedInGreyNotFailedInRed()
+    {
+        _converter.SkipFor.Add("voice.wav");
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        await vm.AddFilesAsync([CreateFile("voice.wav"), CreateFile("report.pdf")]);
+
+        await ConvertAndWait(vm);
+
+        var audio = vm.Files.Single(f => f.FileName == "voice.wav");
+        audio.Status.Should().Be(FileStatus.Skipped);
+        audio.StatusText.Should().Be("Skipped");
+        audio.StatusTip.Should().Be("MdPipe doesn't transcribe audio.", "the reason is there on hover");
+        vm.StatusMessage.Should().Be("Done · converted: 1 · skipped: 1");
+        vm.ConvertCommand.CanExecute(null).Should().BeFalse("trying it again would only skip it again");
+    }
+
     [Theory]
     [InlineData(OverwriteChoice.Replace, "notes.md", "converted")]
     [InlineData(OverwriteChoice.KeepBoth, "notes-2.md", "my own notes")]
@@ -440,6 +458,7 @@ public sealed class MainViewModelTests : IDisposable
     private sealed class FakeConverter : IMarkItDownConverter
     {
         public HashSet<string> FailFor { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> SkipFor { get; } = new(StringComparer.OrdinalIgnoreCase);
         public string? PauseBefore { get; set; }
         public bool Paused { get; private set; }
 
@@ -463,6 +482,12 @@ public sealed class MainViewModelTests : IDisposable
                     Paused = true;
                     await _gate.WaitAsync(CancellationToken.None);
                     cancellationToken.ThrowIfCancellationRequested();
+                }
+
+                if (SkipFor.Contains(name))
+                {
+                    yield return ConversionResult.Skip("MdPipe doesn't transcribe audio.");
+                    continue;
                 }
 
                 if (FailFor.Contains(name))

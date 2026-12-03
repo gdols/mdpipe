@@ -448,6 +448,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
         {
             var token = _convertCts.Token;
             var converted = 0;
+            var skipped = 0;
             var renamed = 0;
 
             var requests = new List<ConversionRequest>(pending.Count);
@@ -475,6 +476,12 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
                         file.OutputPath = result.OutputPath;
                         file.Status = FileStatus.Done;
                         converted++;
+                    }
+                    else if (result.Skipped)
+                    {
+                        file.ErrorMessage = result.ErrorMessage;
+                        file.Status = FileStatus.Skipped;
+                        skipped++;
                     }
                     else
                     {
@@ -510,7 +517,9 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
                 ? Count(converted, Strings.CancelledCountOne, Strings.CancelledCount)
                 : converted == pending.Count
                     ? Count(converted, Strings.DoneCountOne, Strings.DoneCount)
-                    : string.Format(Strings.FinishedWithWarnings, converted, pending.Count)) + renamedNote;
+                    : converted + skipped == pending.Count
+                        ? string.Format(Strings.DoneWithSkipped, converted, skipped)
+                        : string.Format(Strings.FinishedWithWarnings, converted, pending.Count)) + renamedNote;
         }
         finally
         {

@@ -18,6 +18,7 @@ public sealed class StatusToBrushConverter : IValueConverter
         FileStatus.Converting => Accent,
         FileStatus.Done => Success,
         FileStatus.Error => Danger,
+        FileStatus.Skipped => Muted,
         _ => Muted
     };
 

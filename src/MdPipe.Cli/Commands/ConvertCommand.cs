@@ -130,6 +130,7 @@ public static class ConvertCommand
 
             var converted = 0;
             var failed = 0;
+            var skipped = 0;
             var index = 0;
 
             await foreach (var result in converter.ConvertManyAsync(requests, cancellationToken))
@@ -137,6 +138,14 @@ public static class ConvertCommand
                 var file = resolution.Files[index];
                 var destination = destinations[index];
                 index++;
+
+                if (result.Skipped)
+                {
+                    // Left out on purpose, like audio, so it doesn't count as a failure.
+                    Console.Error.WriteLine($"Skipped: {Path.GetFileName(file)}: {result.ErrorMessage}");
+                    skipped++;
+                    continue;
+                }
 
                 if (!result.Success)
                 {
@@ -158,9 +167,10 @@ public static class ConvertCommand
             if (resolution.Files.Count > 1)
             {
                 var files = converted == 1 ? "1 file" : $"{converted} files";
-                var summary = failed == 0
-                    ? $"Converted {files}."
-                    : $"Converted {files}, {failed} failed.";
+                var summary = $"Converted {files}";
+                if (skipped > 0) summary += $", {skipped} skipped";
+                if (failed > 0) summary += $", {failed} failed";
+                summary += ".";
                 if (renamed > 0)
                     summary += $" {renamed} renamed to avoid overwriting another.";
                 Console.WriteLine(summary);

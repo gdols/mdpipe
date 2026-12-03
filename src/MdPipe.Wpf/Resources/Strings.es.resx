@@ -58,6 +58,7 @@
   <data name="DoneCountOne" xml:space="preserve"><value>Hecho · 1 archivo convertido</value></data>
   <data name="CancelledCount" xml:space="preserve"><value>Cancelado · {0} archivos convertidos hasta ahora</value></data>
   <data name="CancelledCountOne" xml:space="preserve"><value>Cancelado · 1 archivo convertido hasta ahora</value></data>
+  <data name="DoneWithSkipped" xml:space="preserve"><value>Hecho · convertidos: {0} · omitidos: {1}</value></data>
   <data name="FinishedWithWarnings" xml:space="preserve"><value>Terminado con avisos · {0}/{1} convertidos</value></data>
   <data name="RenamedNote" xml:space="preserve"><value> · {0} renombrados para no sobrescribir</value></data>
   <data name="RenamedNoteOne" xml:space="preserve"><value> · 1 renombrado para no sobrescribir</value></data>
@@ -128,6 +129,7 @@ El primer arranque necesita internet para descargar de python.org y PyPI. En una
   <data name="StateConverting" xml:space="preserve"><value>Convirtiendo…</value></data>
   <data name="StateConvertingPages" xml:space="preserve"><value>Convirtiendo… {0} de {1} páginas</value></data>
   <data name="StateConverted" xml:space="preserve"><value>Convertido</value></data>
+  <data name="StateSkipped" xml:space="preserve"><value>Omitido</value></data>
   <data name="StateError" xml:space="preserve"><value>Error: {0}</value></data>
   <data name="ChooseFilesTitle" xml:space="preserve"><value>Elige los archivos a convertir</value></data>
   <data name="SupportedDocuments" xml:space="preserve"><value>Documentos compatibles</value></data>

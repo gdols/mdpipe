@@ -10,7 +10,8 @@ public enum FileStatus
     Pending,
     Converting,
     Done,
-    Error
+    Error,
+    Skipped
 }
 
 public sealed class FileItemViewModel(string sourcePath) : ObservableObject
@@ -34,6 +35,7 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
             if (SetProperty(ref _status, value))
             {
                 OnPropertyChanged(nameof(StatusText));
+                OnPropertyChanged(nameof(StatusTip));
                 OnPropertyChanged(nameof(IsDone));
             }
         }
@@ -51,7 +53,10 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
         set
         {
             if (SetProperty(ref _errorMessage, value))
+            {
                 OnPropertyChanged(nameof(StatusText));
+                OnPropertyChanged(nameof(StatusTip));
+            }
         }
     }
 
@@ -75,6 +80,10 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
         FileStatus.Converting => Strings.StateConverting,
         FileStatus.Done => Strings.StateConverted,
         FileStatus.Error => string.Format(Strings.StateError, ErrorMessage),
+        FileStatus.Skipped => Strings.StateSkipped,
         _ => string.Empty
     };
+
+    /// <summary>The status again when the mouse is over it, or why a skipped file was left out.</summary>
+    public string StatusTip => Status == FileStatus.Skipped ? ErrorMessage ?? StatusText : StatusText;
 }
