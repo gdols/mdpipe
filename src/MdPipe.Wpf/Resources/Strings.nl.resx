@@ -1,0 +1,203 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>MdPipe - Markdown-converter</value></data>
+  <data name="Tagline" xml:space="preserve"><value>Zet je documenten om naar Markdown. Zonder gedoe.</value></data>
+  <data name="Reinstall" xml:space="preserve"><value>Opnieuw installeren</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Sleep je bestanden hierheen</value></data>
+  <data name="DropSubtitle" xml:space="preserve"><value>of klik om ze te kiezen  ·  PDF, Word, Excel, PowerPoint, HTML, Outlook…</value></data>
+  <data name="NoFilesYet" xml:space="preserve"><value>Nog geen bestanden toegevoegd.</value></data>
+  <data name="TryEveryFile" xml:space="preserve"><value>Alle bestanden in een map proberen, niet alleen bekende formaten</value></data>
+  <data name="TryEveryFileTip" xml:space="preserve"><value>Handig voor bestanden met een verkeerde of ontbrekende extensie. De engine beslist op basis van de inhoud.</value></data>
+  <data name="WhatCanItConvert" xml:space="preserve"><value>Wat kan het omzetten?</value></data>
+  <data name="SaveTo" xml:space="preserve"><value>Opslaan in:</value></data>
+  <data name="Change" xml:space="preserve"><value>Wijzigen…</value></data>
+  <data name="ClearList" xml:space="preserve"><value>Lijst leegmaken</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Map openen</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="ConvertToMarkdown" xml:space="preserve"><value>Omzetten naar Markdown</value></data>
+  <data name="About" xml:space="preserve"><value>Over</value></data>
+  <data name="NextToEachOriginal" xml:space="preserve"><value>Naast elk origineel bestand</value></data>
+  <data name="Starting" xml:space="preserve"><value>Bezig met starten…</value></data>
+  <data name="Reinstalling" xml:space="preserve"><value>De omgeving wordt opnieuw geïnstalleerd…</value></data>
+  <data name="ReadyWithVersion" xml:space="preserve"><value>Klaar · MarkItDown {0}</value></data>
+  <data name="ConvertingFiles" xml:space="preserve"><value>Bestanden worden omgezet…</value></data>
+  <data name="DoneCount" xml:space="preserve"><value>Klaar · {0} bestanden omgezet</value></data>
+  <data name="DoneCountOne" xml:space="preserve"><value>Klaar · 1 bestand omgezet</value></data>
+  <data name="CancelledCount" xml:space="preserve"><value>Geannuleerd · tot nu toe {0} bestanden omgezet</value></data>
+  <data name="CancelledCountOne" xml:space="preserve"><value>Geannuleerd · tot nu toe 1 bestand omgezet</value></data>
+  <data name="DoneWithSkipped" xml:space="preserve"><value>Klaar · omgezet: {0} · overgeslagen: {1}</value></data>
+  <data name="FinishedWithWarnings" xml:space="preserve"><value>Klaar met waarschuwingen · {0}/{1} omgezet</value></data>
+  <data name="RenamedNote" xml:space="preserve"><value> · {0} hernoemd om niets te overschrijven</value></data>
+  <data name="RenamedNoteOne" xml:space="preserve"><value> · 1 hernoemd om niets te overschrijven</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Mappen worden doorzocht...</value></data>
+  <data name="ScanningFound" xml:space="preserve"><value>Mappen worden doorzocht... {0} bestanden gevonden</value></data>
+  <data name="ScanningFoundOne" xml:space="preserve"><value>Mappen worden doorzocht... 1 bestand gevonden</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Zoeken gestopt. Er zijn {0} bestanden toegevoegd.</value></data>
+  <data name="ScanCancelledOne" xml:space="preserve"><value>Zoeken gestopt. Er is 1 bestand toegevoegd.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>MdPipe {0} is beschikbaar. Je hebt {1}.</value></data>
+  <data name="UpdateCritical" xml:space="preserve"><value>MdPipe {0} is beschikbaar, en jouw versie, {1}, heeft een bekend probleem.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Nu bijwerken</value></data>
+  <data name="UpdateConfirmTitle" xml:space="preserve"><value>MdPipe bijwerken</value></data>
+  <data name="UpdateConfirmBody" xml:space="preserve"><value>MdPipe downloadt versie {0}, controleert die en start opnieuw.
+
+Je bestanden en instellingen blijven onaangeroerd. Met een normale verbinding duurt dit ongeveer een minuut.</value></data>
+  <data name="UpdateRestarting" xml:space="preserve"><value>Opnieuw starten met de nieuwe versie...</value></data>
+  <data name="UpdateFailedStatus" xml:space="preserve"><value>Het bijwerken is niet gelukt. Er is niets veranderd.</value></data>
+  <data name="UpdateFailedTitle" xml:space="preserve"><value>Update niet geïnstalleerd</value></data>
+  <data name="UpdateFailedBody" xml:space="preserve"><value>MdPipe kon zichzelf niet bijwerken:
+
+{0}
+
+Er is niets veranderd op je computer. Wil je de downloadpagina openen en het met de hand doen?</value></data>
+  <data name="OpenLinkFailedTitle" xml:space="preserve"><value>Je browser kon niet worden geopend. Het adres is:</value></data>
+  <data name="RestartFailedTitle" xml:space="preserve"><value>MdPipe is bijgewerkt</value></data>
+  <data name="RestartFailedBody" xml:space="preserve"><value>De update is geïnstalleerd, maar de nieuwe versie wilde vanaf hier niet starten. Sluit MdPipe en open het opnieuw.</value></data>
+  <data name="OverwriteTitle" xml:space="preserve"><value>Sommige bestanden bestaan al</value></data>
+  <data name="OverwriteBodyOne" xml:space="preserve"><value>Naast een van deze documenten staat al een Markdown-bestand met dezelfde naam.
+
+Ja: vervangen.
+Nee: behouden en het nieuwe onder een andere naam opslaan.
+Annuleren: niet omzetten.</value></data>
+  <data name="OverwriteBody" xml:space="preserve"><value>Naast {0} van deze documenten staat al een Markdown-bestand met dezelfde naam.
+
+Ja: vervangen.
+Nee: behouden en de nieuwe onder een andere naam opslaan.
+Annuleren: niet omzetten.</value></data>
+  <data name="LogHint" xml:space="preserve"><value>
+
+De details staan in {0}</value></data>
+  <data name="UpdateMightFix" xml:space="preserve"><value>MdPipe {0} is uit en lost dit misschien op. Je hebt {1}.</value></data>
+  <data name="UpdateGetIt" xml:space="preserve"><value>Downloaden</value></data>
+  <data name="UpdateDismiss" xml:space="preserve"><value>Verbergen tot de volgende keer</value></data>
+  <data name="SkippedFolderOne" xml:space="preserve"><value>1 map overgeslagen die je niet mag lezen.</value></data>
+  <data name="SkippedFolderMany" xml:space="preserve"><value>{0} mappen overgeslagen die je niet mag lezen.</value></data>
+  <data name="PythonMissingStatus" xml:space="preserve"><value>Python ontbreekt. Installeer Python 3.10 of nieuwer en open de app opnieuw.</value></data>
+  <data name="PythonMissingTitle" xml:space="preserve"><value>Python ontbreekt</value></data>
+  <data name="PythonMissingBody" xml:space="preserve"><value>MdPipe heeft Python 3.10 of nieuwer nodig op het systeem.
+
+Download het gratis van python.org, installeer het en open MdPipe opnieuw.</value></data>
+  <data name="SetupUnfinishedStatus" xml:space="preserve"><value>MarkItDown kon niet volledig worden ingesteld.</value></data>
+  <data name="SetupUnfinishedTitle" xml:space="preserve"><value>Installatie niet voltooid</value></data>
+  <data name="SetupUnfinishedBody" xml:space="preserve"><value>MdPipe kon de eerste installatie niet voltooien.
+
+{0}
+
+De eerste keer is internet nodig om te downloaden van python.org en PyPI. Op een bedrijfsnetwerk kan een proxy, firewall, VPN of virusscanner dat blokkeren.</value></data>
+  <data name="PrepareFailedStatus" xml:space="preserve"><value>MarkItDown kon niet worden voorbereid.</value></data>
+  <data name="PrepareFailedTitle" xml:space="preserve"><value>Fout bij het voorbereiden van MdPipe</value></data>
+  <data name="SetupFailedStatus" xml:space="preserve"><value>De installatie kon niet worden voltooid.</value></data>
+  <data name="SetupFailedBody" xml:space="preserve"><value>MdPipe kon de installatie niet voltooien.
+
+{0}</value></data>
+  <data name="UnexpectedErrorBody" xml:space="preserve"><value>Er is een onverwachte fout opgetreden:
+
+{0}</value></data>
+  <data name="StatePending" xml:space="preserve"><value>Wachtend</value></data>
+  <data name="StateConverting" xml:space="preserve"><value>Bezig met omzetten…</value></data>
+  <data name="StateConvertingPages" xml:space="preserve"><value>Bezig met omzetten… {0} van {1} pagina's</value></data>
+  <data name="StateConverted" xml:space="preserve"><value>Omgezet</value></data>
+  <data name="StateSkipped" xml:space="preserve"><value>Overgeslagen</value></data>
+  <data name="StateError" xml:space="preserve"><value>Fout: {0}</value></data>
+  <data name="ChooseFilesTitle" xml:space="preserve"><value>Kies de bestanden die je wilt omzetten</value></data>
+  <data name="SupportedDocuments" xml:space="preserve"><value>Ondersteunde documenten</value></data>
+  <data name="AllFiles" xml:space="preserve"><value>Alle bestanden</value></data>
+  <data name="ChooseOutputTitle" xml:space="preserve"><value>Kies waar de Markdown-bestanden worden opgeslagen</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>Over MdPipe</value></data>
+  <data name="DevelopedBy" xml:space="preserve"><value>ONTWIKKELD DOOR</value></data>
+  <data name="Web" xml:space="preserve"><value>Website</value></data>
+  <data name="Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Close" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Versie {0}</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>MdPipe is een onafhankelijk, onofficieel project. Het is niet verbonden aan Microsoft en wordt niet door Microsoft gesponsord. Het gebruikt Microsoft MarkItDown (MIT-licentie), dat wanneer nodig van PyPI wordt gedownload.</value></data>
+  <data name="FormatsTitle" xml:space="preserve"><value>Wat MdPipe kan omzetten</value></data>
+  <data name="FormatsFromEngine" xml:space="preserve"><value>Uitgelezen uit MarkItDown {0}, de engine die op deze computer is geïnstalleerd.</value></data>
+  <data name="FormatsFromBundle" xml:space="preserve"><value>De formaten die MdPipe standaard kent. Zodra het klaar is met instellen, komt deze lijst rechtstreeks van de engine op deze computer.</value></data>
+  <data name="FormatsCount" xml:space="preserve"><value>{0} formaten.</value></data>
+  <data name="FormatsNote" xml:space="preserve"><value>Een bestand dat je naar binnen sleept wordt omgezet, wat de extensie ook is; deze lijst beperkt alleen wat wordt meegenomen als je een hele map neerzet. Vink ‘Alle bestanden in een map proberen’ aan om ook de rest te proberen en de engine op basis van de inhoud te laten beslissen.</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>Nieuw</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Nieuw in MdPipe</value></data>
+  <data name="ReleaseDateFormat" xml:space="preserve"><value>d MMMM yyyy</value></data>
+  <data name="Options" xml:space="preserve"><value>Opties</value></data>
+  <data name="ModePrivate" xml:space="preserve"><value>Privé</value></data>
+  <data name="ModeConnected" xml:space="preserve"><value>Verbonden: {0}</value></data>
+  <data name="ModePrivateTip" xml:space="preserve"><value>Niets verlaat je computer: de converter heeft geen netwerk.</value></data>
+  <data name="ModeConnectedTip" xml:space="preserve"><value>Sommige opties gebruiken internet. Kies Privé in Opties om ze allemaal uit te zetten.</value></data>
+  <data name="FeatureWeb" xml:space="preserve"><value>webpagina's</value></data>
+  <data name="FeatureOllama" xml:space="preserve"><value>afbeeldingen met Ollama</value></data>
+  <data name="FeatureOpenAi" xml:space="preserve"><value>afbeeldingen met OpenAI</value></data>
+  <data name="FeatureAzure" xml:space="preserve"><value>documenten met Azure</value></data>
+  <data name="WebAddressHint" xml:space="preserve"><value>Plak een webadres</value></data>
+  <data name="AddWebAddress" xml:space="preserve"><value>Toevoegen</value></data>
+  <data name="NotAWebAddress" xml:space="preserve"><value>Dat is geen webadres. Het moet beginnen met http:// of https://.</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Opties van MdPipe</value></data>
+  <data name="ModePrivateText" xml:space="preserve"><value>Niets verlaat je computer. De converter heeft helemaal geen netwerk.</value></data>
+  <data name="ModeConnectedText" xml:space="preserve"><value>Zet alleen aan wat je wilt. Elke optie zegt wat je computer verlaat en waar het heen gaat.</value></data>
+  <data name="OptWeb" xml:space="preserve"><value>Webpagina's en YouTube-video's omzetten</value></data>
+  <data name="OptWebDetail" xml:space="preserve"><value>Plak een adres in het hoofdvenster en MdPipe downloadt de pagina.</value></data>
+  <data name="TagNoUpload" xml:space="preserve"><value>Uploadt je bestanden niet</value></data>
+  <data name="TagFree" xml:space="preserve"><value>Gratis</value></data>
+  <data name="OptImages" xml:space="preserve"><value>Afbeeldingen en gescande pdf's lezen</value></data>
+  <data name="OptImagesDetail" xml:space="preserve"><value>Een visiemodel leest de tekst in afbeeldingen, foto's van documenten en scans.</value></data>
+  <data name="ProviderOllama" xml:space="preserve"><value>Op deze computer, met Ollama</value></data>
+  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Ollama moet draaien, met een visiemodel zoals qwen2.5vl:3b.</value></data>
+  <data name="TagStaysHere" xml:space="preserve"><value>Blijft op je computer</value></data>
+  <data name="ProviderOpenAi" xml:space="preserve"><value>OpenAI, of een dienst met dezelfde API</value></data>
+  <data name="TagUploadsImages" xml:space="preserve"><value>Uploadt de afbeeldingen naar die dienst</value></data>
+  <data name="TagMayCost" xml:space="preserve"><value>Kan geld kosten</value></data>
+  <data name="ProviderAzure" xml:space="preserve"><value>Azure Document Intelligence</value></data>
+  <data name="TagUploadsDocuments" xml:space="preserve"><value>Uploadt hele documenten naar jouw Azure</value></data>
+  <data name="FieldAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Model</value></data>
+  <data name="FieldKey" xml:space="preserve"><value>Sleutel</value></data>
+  <data name="KeySaved" xml:space="preserve"><value>Opgeslagen. Laat leeg om hem te houden.</value></data>
+  <data name="KeyStoredNote" xml:space="preserve"><value>Sleutels worden versleuteld opgeslagen, alleen voor je Windows-account.</value></data>
+  <data name="OptUpdates" xml:space="preserve"><value>Bij het opstarten naar nieuwe versies zoeken</value></data>
+  <data name="OptUpdatesDetail" xml:space="preserve"><value>Downloadt een klein bestand van GitHub. Vink het uit en MdPipe maakt nooit uit zichzelf verbinding.</value></data>
+  <data name="Save" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="NeedsOllamaModel" xml:space="preserve"><value>Vul de naam van het Ollama-model in.</value></data>
+  <data name="NeedsOpenAiKey" xml:space="preserve"><value>Vul de sleutel en het model in, of kies een andere manier om afbeeldingen te lezen.</value></data>
+  <data name="NeedsAzure" xml:space="preserve"><value>Vul het adres en de sleutel van je Azure-resource in.</value></data>
+  <data name="NeedsAddress" xml:space="preserve"><value>Het adres moet beginnen met http:// of https://.</value></data>
+  <data name="InstallingFeatures" xml:space="preserve"><value>Wat de opties nodig hebben wordt gedownload…</value></data>
+  <data name="OptionsSaved" xml:space="preserve"><value>Opties opgeslagen</value></data>
+  <data name="FeaturesFailedTitle" xml:space="preserve"><value>Wat de opties nodig hebben kon niet worden gedownload</value></data>
+  <data name="FeaturesFailedBody" xml:space="preserve"><value>De opties zijn opgeslagen, maar wat ze nodig hebben kon niet worden gedownload. Controleer je verbinding en sla ze opnieuw op.
+
+{0}</value></data>
+  <data name="ModeConnectedLabel" xml:space="preserve"><value>Verbonden</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Taal</value></data>
+</root>

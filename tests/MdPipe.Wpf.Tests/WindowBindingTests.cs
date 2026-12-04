@@ -117,6 +117,36 @@ public sealed class WindowBindingTests : IDisposable
         OnUiThread(() => ForceLayout(new AboutWindow()));
     }
 
+    public static TheoryData<string> EveryLanguage => [.. InterfaceLanguage.Available.Select(l => l.Code)];
+
+    [Theory]
+    [MemberData(nameof(EveryLanguage))]
+    public async Task EveryWindowOpensInEveryLanguage(string code)
+    {
+        var previous = MdPipe.Wpf.Resources.Strings.Culture;
+        MdPipe.Wpf.Resources.Strings.Culture = new System.Globalization.CultureInfo(code);
+        try
+        {
+            var viewModel = await BuildViewModelAsync(announcing: "9.9.9");
+            var settings = UserSettings.Load(Path.Combine(_dir, "settings.json"));
+            settings.Connected = true;
+            settings.Web = true;
+            settings.Images = MdPipe.Core.Models.ImageReader.OpenAi;
+
+            OnUiThread(() =>
+            {
+                ForceLayout(new MainWindow { DataContext = viewModel });
+                ForceLayout(new OptionsWindow(new OptionsViewModel(settings)));
+                ForceLayout(new WhatsNewWindow());
+                ForceLayout(new AboutWindow());
+            });
+        }
+        finally
+        {
+            MdPipe.Wpf.Resources.Strings.Culture = previous;
+        }
+    }
+
     [Theory]
     [InlineData("en")]
     [InlineData("es")]

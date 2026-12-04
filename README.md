@@ -90,7 +90,7 @@ in one click.
 | Option | What leaves your computer |
 |---|---|
 | Convert web pages and YouTube videos | Nothing of yours: MdPipe downloads the page you paste |
-| Read images and scanned PDFs with Ollama | Nothing: Ollama runs on your own computer |
+| Read images and scanned PDFs with Ollama | Nothing: Ollama runs on your own computer (tested with `qwen2.5vl:3b`) |
 | Read images and scanned PDFs with OpenAI or a compatible service | The images, sent to that service with your key |
 | Read documents with Azure Document Intelligence | The whole document, sent to your Azure |
 
@@ -139,9 +139,10 @@ A few details worth knowing:
 
 ## The app speaks your language
 
-It follows whatever language Windows is set to: Spanish on a Spanish machine, English
-everywhere else. If you would rather have the other one, the link at the bottom of the
-window switches between them, and MdPipe remembers it.
+Thirteen of them: English, Spanish, Catalan, Galician, Basque, French, German, Italian,
+Brazilian Portuguese, Dutch, Polish, Japanese and Simplified Chinese. MdPipe starts in the one
+closest to your Windows, and the list at the bottom of the window, each language with its flag
+and named in itself, switches to any other on the spot. It remembers your choice.
 
 <p align="center">
   <img src="assets/screenshots/app-spanish.png" alt="The same window on a Spanish Windows" width="640">

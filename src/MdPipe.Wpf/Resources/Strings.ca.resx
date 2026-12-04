@@ -1,0 +1,203 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>MdPipe - Convertidor a Markdown</value></data>
+  <data name="Tagline" xml:space="preserve"><value>Converteix els teus documents a Markdown. Sense complicacions.</value></data>
+  <data name="Reinstall" xml:space="preserve"><value>Reinstal·la</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Arrossega aquí els teus fitxers</value></data>
+  <data name="DropSubtitle" xml:space="preserve"><value>o fes clic per triar-los  ·  PDF, Word, Excel, PowerPoint, HTML, Outlook…</value></data>
+  <data name="NoFilesYet" xml:space="preserve"><value>Encara no has afegit cap fitxer.</value></data>
+  <data name="TryEveryFile" xml:space="preserve"><value>Prova tots els fitxers de la carpeta, no només els formats coneguts</value></data>
+  <data name="TryEveryFileTip" xml:space="preserve"><value>Útil per a fitxers amb l'extensió equivocada o sense extensió. El motor decideix pel que hi ha a dins.</value></data>
+  <data name="WhatCanItConvert" xml:space="preserve"><value>Què pot convertir?</value></data>
+  <data name="SaveTo" xml:space="preserve"><value>Desa a:</value></data>
+  <data name="Change" xml:space="preserve"><value>Canvia…</value></data>
+  <data name="ClearList" xml:space="preserve"><value>Buida la llista</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Obre la carpeta</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel·la</value></data>
+  <data name="ConvertToMarkdown" xml:space="preserve"><value>Converteix a Markdown</value></data>
+  <data name="About" xml:space="preserve"><value>Quant a</value></data>
+  <data name="NextToEachOriginal" xml:space="preserve"><value>Al costat de cada fitxer original</value></data>
+  <data name="Starting" xml:space="preserve"><value>S'està iniciant…</value></data>
+  <data name="Reinstalling" xml:space="preserve"><value>S'està reinstal·lant l'entorn…</value></data>
+  <data name="ReadyWithVersion" xml:space="preserve"><value>A punt · MarkItDown {0}</value></data>
+  <data name="ConvertingFiles" xml:space="preserve"><value>S'estan convertint els fitxers…</value></data>
+  <data name="DoneCount" xml:space="preserve"><value>Fet · {0} fitxers convertits</value></data>
+  <data name="DoneCountOne" xml:space="preserve"><value>Fet · 1 fitxer convertit</value></data>
+  <data name="CancelledCount" xml:space="preserve"><value>Cancel·lat · {0} fitxers convertits fins ara</value></data>
+  <data name="CancelledCountOne" xml:space="preserve"><value>Cancel·lat · 1 fitxer convertit fins ara</value></data>
+  <data name="DoneWithSkipped" xml:space="preserve"><value>Fet · convertits: {0} · omesos: {1}</value></data>
+  <data name="FinishedWithWarnings" xml:space="preserve"><value>Acabat amb avisos · {0}/{1} convertits</value></data>
+  <data name="RenamedNote" xml:space="preserve"><value> · {0} reanomenats per no sobreescriure'n cap</value></data>
+  <data name="RenamedNoteOne" xml:space="preserve"><value> · 1 reanomenat per no sobreescriure'n cap</value></data>
+  <data name="Scanning" xml:space="preserve"><value>S'estan revisant les carpetes...</value></data>
+  <data name="ScanningFound" xml:space="preserve"><value>S'estan revisant les carpetes... {0} fitxers trobats</value></data>
+  <data name="ScanningFoundOne" xml:space="preserve"><value>S'estan revisant les carpetes... 1 fitxer trobat</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Cerca aturada. S'han afegit {0} fitxers.</value></data>
+  <data name="ScanCancelledOne" xml:space="preserve"><value>Cerca aturada. S'ha afegit 1 fitxer.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Ja hi ha disponible MdPipe {0}. Tens la {1}.</value></data>
+  <data name="UpdateCritical" xml:space="preserve"><value>Ja hi ha disponible MdPipe {0} i la teva versió, la {1}, té un problema conegut.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Actualitza ara</value></data>
+  <data name="UpdateConfirmTitle" xml:space="preserve"><value>Actualitza MdPipe</value></data>
+  <data name="UpdateConfirmBody" xml:space="preserve"><value>MdPipe baixarà la versió {0}, la comprovarà i es reiniciarà.
+
+No es toquen ni els teus fitxers ni la configuració. Triga aproximadament un minut amb una connexió normal.</value></data>
+  <data name="UpdateRestarting" xml:space="preserve"><value>S'està reiniciant amb la versió nova...</value></data>
+  <data name="UpdateFailedStatus" xml:space="preserve"><value>L'actualització no s'ha pogut fer. No s'ha canviat res.</value></data>
+  <data name="UpdateFailedTitle" xml:space="preserve"><value>Actualització no instal·lada</value></data>
+  <data name="UpdateFailedBody" xml:space="preserve"><value>MdPipe no s'ha pogut actualitzar:
+
+{0}
+
+No s'ha canviat res al teu ordinador. Vols obrir la pàgina de baixada i fer-ho a mà?</value></data>
+  <data name="OpenLinkFailedTitle" xml:space="preserve"><value>No s'ha pogut obrir el navegador. L'adreça és:</value></data>
+  <data name="RestartFailedTitle" xml:space="preserve"><value>MdPipe s'ha actualitzat</value></data>
+  <data name="RestartFailedBody" xml:space="preserve"><value>L'actualització s'ha instal·lat, però la versió nova no s'ha pogut iniciar des d'aquí. Tanca MdPipe i torna'l a obrir.</value></data>
+  <data name="OverwriteTitle" xml:space="preserve"><value>Alguns fitxers ja hi són</value></data>
+  <data name="OverwriteBodyOne" xml:space="preserve"><value>Un d'aquests documents ja té al costat un fitxer Markdown amb el mateix nom.
+
+Sí: substitueix-lo.
+No: conserva'l i desa el nou amb un altre nom.
+Cancel·la: no converteixis res.</value></data>
+  <data name="OverwriteBody" xml:space="preserve"><value>{0} d'aquests documents ja tenen al costat un fitxer Markdown amb el mateix nom.
+
+Sí: substitueix-los.
+No: conserva'ls i desa els nous amb un altre nom.
+Cancel·la: no converteixis res.</value></data>
+  <data name="LogHint" xml:space="preserve"><value>
+
+Els detalls es desen a {0}</value></data>
+  <data name="UpdateMightFix" xml:space="preserve"><value>Ha sortit MdPipe {0} i potser ho soluciona. Tens la {1}.</value></data>
+  <data name="UpdateGetIt" xml:space="preserve"><value>Aconsegueix-la</value></data>
+  <data name="UpdateDismiss" xml:space="preserve"><value>Amaga-ho fins a la propera vegada</value></data>
+  <data name="SkippedFolderOne" xml:space="preserve"><value>S'ha omès 1 carpeta que no tens permís per llegir.</value></data>
+  <data name="SkippedFolderMany" xml:space="preserve"><value>S'han omès {0} carpetes que no tens permís per llegir.</value></data>
+  <data name="PythonMissingStatus" xml:space="preserve"><value>Falta Python. Instal·la Python 3.10 o posterior i torna a obrir l'aplicació.</value></data>
+  <data name="PythonMissingTitle" xml:space="preserve"><value>Falta Python</value></data>
+  <data name="PythonMissingBody" xml:space="preserve"><value>MdPipe necessita Python 3.10 o posterior instal·lat al sistema.
+
+Baixa'l gratis de python.org, instal·la'l i torna a obrir MdPipe.</value></data>
+  <data name="SetupUnfinishedStatus" xml:space="preserve"><value>No s'ha pogut acabar de configurar MarkItDown.</value></data>
+  <data name="SetupUnfinishedTitle" xml:space="preserve"><value>La configuració no s'ha pogut acabar</value></data>
+  <data name="SetupUnfinishedBody" xml:space="preserve"><value>MdPipe no ha pogut acabar la configuració inicial.
+
+{0}
+
+La primera vegada necessita internet per baixar de python.org i PyPI. En una xarxa d'empresa, un proxy, un tallafoc, una VPN o un antivirus ho poden bloquejar.</value></data>
+  <data name="PrepareFailedStatus" xml:space="preserve"><value>No s'ha pogut preparar MarkItDown.</value></data>
+  <data name="PrepareFailedTitle" xml:space="preserve"><value>Error en preparar MdPipe</value></data>
+  <data name="SetupFailedStatus" xml:space="preserve"><value>No s'ha pogut acabar la configuració.</value></data>
+  <data name="SetupFailedBody" xml:space="preserve"><value>MdPipe no ha pogut acabar la configuració.
+
+{0}</value></data>
+  <data name="UnexpectedErrorBody" xml:space="preserve"><value>S'ha produït un error inesperat:
+
+{0}</value></data>
+  <data name="StatePending" xml:space="preserve"><value>Pendent</value></data>
+  <data name="StateConverting" xml:space="preserve"><value>S'està convertint…</value></data>
+  <data name="StateConvertingPages" xml:space="preserve"><value>S'està convertint… {0} de {1} pàgines</value></data>
+  <data name="StateConverted" xml:space="preserve"><value>Convertit</value></data>
+  <data name="StateSkipped" xml:space="preserve"><value>Omès</value></data>
+  <data name="StateError" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="ChooseFilesTitle" xml:space="preserve"><value>Tria els fitxers que vols convertir</value></data>
+  <data name="SupportedDocuments" xml:space="preserve"><value>Documents compatibles</value></data>
+  <data name="AllFiles" xml:space="preserve"><value>Tots els fitxers</value></data>
+  <data name="ChooseOutputTitle" xml:space="preserve"><value>Tria on vols desar els fitxers Markdown</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>Quant a MdPipe</value></data>
+  <data name="DevelopedBy" xml:space="preserve"><value>DESENVOLUPAT PER</value></data>
+  <data name="Web" xml:space="preserve"><value>Web</value></data>
+  <data name="Email" xml:space="preserve"><value>Correu</value></data>
+  <data name="Project" xml:space="preserve"><value>Projecte</value></data>
+  <data name="Close" xml:space="preserve"><value>Tanca</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Versió {0}</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>MdPipe és un projecte independent i no oficial. No està afiliat a Microsoft ni patrocinat per Microsoft. Fa servir Microsoft MarkItDown (llicència MIT), que es baixa de PyPI quan cal.</value></data>
+  <data name="FormatsTitle" xml:space="preserve"><value>Què pot convertir MdPipe</value></data>
+  <data name="FormatsFromEngine" xml:space="preserve"><value>Llegit de MarkItDown {0}, el motor instal·lat en aquest ordinador.</value></data>
+  <data name="FormatsFromBundle" xml:space="preserve"><value>Els formats que MdPipe ja coneix de sèrie. Quan acabi de configurar-se, aquesta llista vindrà directament del motor d'aquest ordinador.</value></data>
+  <data name="FormatsCount" xml:space="preserve"><value>{0} formats.</value></data>
+  <data name="FormatsNote" xml:space="preserve"><value>Si arrossegues un fitxer, es converteix tingui l'extensió que tingui; aquesta llista només limita el que es recull quan deixes anar una carpeta sencera. Marca «Prova tots els fitxers» per intentar-ho també amb la resta i deixar que el motor decideixi pel que hi ha a dins.</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>Novetats</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Novetats de MdPipe</value></data>
+  <data name="ReleaseDateFormat" xml:space="preserve"><value>d MMMM 'de' yyyy</value></data>
+  <data name="Options" xml:space="preserve"><value>Opcions</value></data>
+  <data name="ModePrivate" xml:space="preserve"><value>Privat</value></data>
+  <data name="ModeConnected" xml:space="preserve"><value>Amb connexió: {0}</value></data>
+  <data name="ModePrivateTip" xml:space="preserve"><value>No surt res del teu ordinador: el convertidor no té xarxa.</value></data>
+  <data name="ModeConnectedTip" xml:space="preserve"><value>Algunes opcions fan servir internet. Tria Privat a Opcions per desactivar-les totes.</value></data>
+  <data name="FeatureWeb" xml:space="preserve"><value>pàgines web</value></data>
+  <data name="FeatureOllama" xml:space="preserve"><value>imatges amb Ollama</value></data>
+  <data name="FeatureOpenAi" xml:space="preserve"><value>imatges amb OpenAI</value></data>
+  <data name="FeatureAzure" xml:space="preserve"><value>documents amb Azure</value></data>
+  <data name="WebAddressHint" xml:space="preserve"><value>Enganxa una adreça web</value></data>
+  <data name="AddWebAddress" xml:space="preserve"><value>Afegeix</value></data>
+  <data name="NotAWebAddress" xml:space="preserve"><value>Això no és una adreça web. Ha de començar per http:// o https://.</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Opcions de MdPipe</value></data>
+  <data name="ModePrivateText" xml:space="preserve"><value>No surt res del teu ordinador. El convertidor no té xarxa.</value></data>
+  <data name="ModeConnectedText" xml:space="preserve"><value>Activa només el que vulguis. Cada opció diu què surt del teu ordinador i on va.</value></data>
+  <data name="OptWeb" xml:space="preserve"><value>Convertir pàgines web i vídeos de YouTube</value></data>
+  <data name="OptWebDetail" xml:space="preserve"><value>Enganxa una adreça a la finestra principal i MdPipe baixa la pàgina.</value></data>
+  <data name="TagNoUpload" xml:space="preserve"><value>No puja els teus fitxers</value></data>
+  <data name="TagFree" xml:space="preserve"><value>Gratis</value></data>
+  <data name="OptImages" xml:space="preserve"><value>Llegir imatges i PDF escanejats</value></data>
+  <data name="OptImagesDetail" xml:space="preserve"><value>Un model de visió llegeix el text d'imatges, fotos de documents i escanejos.</value></data>
+  <data name="ProviderOllama" xml:space="preserve"><value>En aquest ordinador, amb Ollama</value></data>
+  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Necessita Ollama obert i un model de visió, com ara qwen2.5vl:3b.</value></data>
+  <data name="TagStaysHere" xml:space="preserve"><value>Es queda al teu ordinador</value></data>
+  <data name="ProviderOpenAi" xml:space="preserve"><value>OpenAI, o un altre servei amb la mateixa API</value></data>
+  <data name="TagUploadsImages" xml:space="preserve"><value>Puja les imatges a aquest servei</value></data>
+  <data name="TagMayCost" xml:space="preserve"><value>Pot costar diners</value></data>
+  <data name="ProviderAzure" xml:space="preserve"><value>Azure Document Intelligence</value></data>
+  <data name="TagUploadsDocuments" xml:space="preserve"><value>Puja els documents sencers al teu Azure</value></data>
+  <data name="FieldAddress" xml:space="preserve"><value>Adreça</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Model</value></data>
+  <data name="FieldKey" xml:space="preserve"><value>Clau</value></data>
+  <data name="KeySaved" xml:space="preserve"><value>Desada. Deixa-la buida per conservar-la.</value></data>
+  <data name="KeyStoredNote" xml:space="preserve"><value>Les claus es desen xifrades, només per al teu compte de Windows.</value></data>
+  <data name="OptUpdates" xml:space="preserve"><value>Cercar versions noves en iniciar</value></data>
+  <data name="OptUpdatesDetail" xml:space="preserve"><value>Baixa un fitxer petit de GitHub. Desmarca-ho i MdPipe no es connectarà mai pel seu compte.</value></data>
+  <data name="Save" xml:space="preserve"><value>Desa</value></data>
+  <data name="NeedsOllamaModel" xml:space="preserve"><value>Escriu el nom del model d'Ollama.</value></data>
+  <data name="NeedsOpenAiKey" xml:space="preserve"><value>Escriu la clau i el model, o tria una altra manera de llegir imatges.</value></data>
+  <data name="NeedsAzure" xml:space="preserve"><value>Escriu l'adreça i la clau del teu recurs d'Azure.</value></data>
+  <data name="NeedsAddress" xml:space="preserve"><value>L'adreça ha de començar per http:// o https://.</value></data>
+  <data name="InstallingFeatures" xml:space="preserve"><value>S'està baixant el que necessiten les opcions…</value></data>
+  <data name="OptionsSaved" xml:space="preserve"><value>Opcions desades</value></data>
+  <data name="FeaturesFailedTitle" xml:space="preserve"><value>No s'ha pogut baixar el que necessiten les opcions</value></data>
+  <data name="FeaturesFailedBody" xml:space="preserve"><value>Les opcions s'han desat, però no s'ha pogut baixar el que necessiten. Revisa la connexió i torna-les a desar.
+
+{0}</value></data>
+  <data name="ModeConnectedLabel" xml:space="preserve"><value>Amb connexió</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Idioma</value></data>
+</root>

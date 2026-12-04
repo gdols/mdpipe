@@ -37,7 +37,7 @@ public sealed class UserSettings
     public ImageReader Images { get; set; }
 
     public string OllamaUrl { get; set; } = "http://localhost:11434";
-    public string OllamaModel { get; set; } = "qwen2.5vl";
+    public string OllamaModel { get; set; } = "qwen2.5vl:3b";
     public string OpenAiUrl { get; set; } = "https://api.openai.com/v1";
     public string OpenAiModel { get; set; } = "gpt-4o-mini";
     public string AzureEndpoint { get; set; } = "";

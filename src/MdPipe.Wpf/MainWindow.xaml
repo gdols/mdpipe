@@ -327,12 +327,20 @@
             </TextBlock>
             <TextBlock Text="·" FontSize="12" Margin="10,0" VerticalAlignment="Center"
                        Foreground="{StaticResource TextMuted}" />
-            <!-- Named in its own language, for whoever can't read the one on screen. -->
-            <TextBlock FontSize="12" VerticalAlignment="Center" ToolTip="{res:Str SwitchLanguageTip}">
-                <Hyperlink Click="LanguageLink_Click" Foreground="{StaticResource Accent}"
-                           IsEnabled="{Binding CanSwitchLanguage}"
-                           TextDecorations="None"><Run Text="{res:Str SwitchLanguage}" /></Hyperlink>
-            </TextBlock>
+            <!-- Every language named in itself, with its flag, for whoever can't read the one on screen. -->
+            <ComboBox x:Name="LanguagePicker" Style="{StaticResource LanguagePicker}" VerticalAlignment="Center"
+                      IsEnabled="{Binding CanSwitchLanguage}" ToolTip="{res:Str LanguageTip}"
+                      AutomationProperties.Name="{res:Str LanguageTip}"
+                      SelectionChanged="LanguagePicker_SelectionChanged" DropDownClosed="LanguagePicker_DropDownClosed">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="{Binding Flag}" Width="18" Height="12" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding NativeName}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </StackPanel>
     </Grid>
 </Window>

@@ -299,11 +299,7 @@ public static class Strings
     /// <summary>What's new in MdPipe</summary>
     public static string WhatsNewTitle => Get("WhatsNewTitle");
 
-    /// <summary>Español (the other language, written in that language)</summary>
-    public static string SwitchLanguage => Get("SwitchLanguage");
 
-    /// <summary>Show MdPipe in Spanish</summary>
-    public static string SwitchLanguageTip => Get("SwitchLanguageTip");
 
     /// <summary>MMMM d, yyyy (a date format, not text)</summary>
     public static string ReleaseDateFormat => Get("ReleaseDateFormat");
@@ -445,4 +441,7 @@ public static class Strings
 
     /// <summary>Connected</summary>
     public static string ModeConnectedLabel => Get("ModeConnectedLabel");
+
+    /// <summary>Language</summary>
+    public static string LanguageTip => Get("LanguageTip");
 }

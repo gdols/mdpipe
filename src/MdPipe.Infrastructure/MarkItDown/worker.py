@@ -337,7 +337,7 @@ def convert(converter, path):
     if document is None:
         charset = legacy_charset(path)
         if charset is None:
-            return converter.convert_local(path).text_content
+            return without_description_heading(converter.convert_local(path).text_content)
         from markitdown import StreamInfo
         return converter.convert_local(path, stream_info=StreamInfo(charset=charset)).text_content
 
@@ -351,6 +351,15 @@ def convert(converter, path):
         return "\f".join(parts)
     finally:
         document.close()
+
+
+def without_description_heading(markdown):
+    """MarkItDown puts "# Description:" above what a vision model says about an image. When the
+    model was asked for the text in it, as MdPipe asks, that heading is wrong, so it goes."""
+    stripped = markdown.lstrip()
+    if setting("IMAGES") and stripped.startswith("# Description:"):
+        return stripped[len("# Description:"):].lstrip()
+    return markdown
 
 
 def emit(payload):

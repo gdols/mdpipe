@@ -1,0 +1,203 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>MdPipe - Markdown bihurtzailea</value></data>
+  <data name="Tagline" xml:space="preserve"><value>Bihurtu zure dokumentuak Markdown formatura. Erraz.</value></data>
+  <data name="Reinstall" xml:space="preserve"><value>Berrinstalatu</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Arrastatu zure fitxategiak hona</value></data>
+  <data name="DropSubtitle" xml:space="preserve"><value>edo egin klik aukeratzeko  ·  PDF, Word, Excel, PowerPoint, HTML, Outlook…</value></data>
+  <data name="NoFilesYet" xml:space="preserve"><value>Oraindik ez duzu fitxategirik gehitu.</value></data>
+  <data name="TryEveryFile" xml:space="preserve"><value>Probatu karpetako fitxategi guztiekin, ez formatu ezagunekin bakarrik</value></data>
+  <data name="TryEveryFileTip" xml:space="preserve"><value>Erabilgarria luzapen okerra edo luzapenik gabeko fitxategietarako. Motorrak barruan dutenaren arabera erabakitzen du.</value></data>
+  <data name="WhatCanItConvert" xml:space="preserve"><value>Zer bihur dezake?</value></data>
+  <data name="SaveTo" xml:space="preserve"><value>Gorde hemen:</value></data>
+  <data name="Change" xml:space="preserve"><value>Aldatu…</value></data>
+  <data name="ClearList" xml:space="preserve"><value>Garbitu zerrenda</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Ireki karpeta</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Utzi</value></data>
+  <data name="ConvertToMarkdown" xml:space="preserve"><value>Bihurtu Markdown-era</value></data>
+  <data name="About" xml:space="preserve"><value>Honi buruz</value></data>
+  <data name="NextToEachOriginal" xml:space="preserve"><value>Jatorrizko fitxategi bakoitzaren ondoan</value></data>
+  <data name="Starting" xml:space="preserve"><value>Abiarazten…</value></data>
+  <data name="Reinstalling" xml:space="preserve"><value>Ingurunea berrinstalatzen…</value></data>
+  <data name="ReadyWithVersion" xml:space="preserve"><value>Prest · MarkItDown {0}</value></data>
+  <data name="ConvertingFiles" xml:space="preserve"><value>Fitxategiak bihurtzen…</value></data>
+  <data name="DoneCount" xml:space="preserve"><value>Eginda · {0} fitxategi bihurtuta</value></data>
+  <data name="DoneCountOne" xml:space="preserve"><value>Eginda · fitxategi 1 bihurtuta</value></data>
+  <data name="CancelledCount" xml:space="preserve"><value>Bertan behera · {0} fitxategi bihurtuta orain arte</value></data>
+  <data name="CancelledCountOne" xml:space="preserve"><value>Bertan behera · fitxategi 1 bihurtuta orain arte</value></data>
+  <data name="DoneWithSkipped" xml:space="preserve"><value>Eginda · bihurtuta: {0} · saltatuta: {1}</value></data>
+  <data name="FinishedWithWarnings" xml:space="preserve"><value>Abisuekin amaituta · {0}/{1} bihurtuta</value></data>
+  <data name="RenamedNote" xml:space="preserve"><value> · {0} izenez aldatuta, bat ere ez gainidazteko</value></data>
+  <data name="RenamedNoteOne" xml:space="preserve"><value> · 1 izenez aldatuta, bat ere ez gainidazteko</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Karpetak begiratzen...</value></data>
+  <data name="ScanningFound" xml:space="preserve"><value>Karpetak begiratzen... {0} fitxategi aurkituta</value></data>
+  <data name="ScanningFoundOne" xml:space="preserve"><value>Karpetak begiratzen... fitxategi 1 aurkituta</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Bilaketa geldituta. {0} fitxategi gehitu dira.</value></data>
+  <data name="ScanCancelledOne" xml:space="preserve"><value>Bilaketa geldituta. Fitxategi 1 gehitu da.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>MdPipe {0} eskuragarri dago. Zuk {1} duzu.</value></data>
+  <data name="UpdateCritical" xml:space="preserve"><value>MdPipe {0} eskuragarri dago, eta zure bertsioak, {1}, arazo ezagun bat du.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Eguneratu orain</value></data>
+  <data name="UpdateConfirmTitle" xml:space="preserve"><value>Eguneratu MdPipe</value></data>
+  <data name="UpdateConfirmBody" xml:space="preserve"><value>MdPipe-k {0} bertsioa deskargatuko du, egiaztatu egingo du eta berrabiaraziko da.
+
+Zure fitxategiak eta ezarpenak ez dira ukitzen. Minutu bat inguru behar du konexio arrunt batekin.</value></data>
+  <data name="UpdateRestarting" xml:space="preserve"><value>Bertsio berriarekin berrabiarazten...</value></data>
+  <data name="UpdateFailedStatus" xml:space="preserve"><value>Eguneratzeak ez du aurrera egin. Ez da ezer aldatu.</value></data>
+  <data name="UpdateFailedTitle" xml:space="preserve"><value>Eguneratzea ez da instalatu</value></data>
+  <data name="UpdateFailedBody" xml:space="preserve"><value>MdPipe ezin izan da eguneratu:
+
+{0}
+
+Ez da ezer aldatu zure ordenagailuan. Deskarga-orria ireki eta eskuz egin nahi duzu?</value></data>
+  <data name="OpenLinkFailedTitle" xml:space="preserve"><value>Ezin izan da nabigatzailea ireki. Helbidea hau da:</value></data>
+  <data name="RestartFailedTitle" xml:space="preserve"><value>MdPipe eguneratu da</value></data>
+  <data name="RestartFailedBody" xml:space="preserve"><value>Eguneratzea instalatu da, baina bertsio berria ezin izan da hemendik abiarazi. Itxi MdPipe eta ireki berriro.</value></data>
+  <data name="OverwriteTitle" xml:space="preserve"><value>Fitxategi batzuk badaude jada</value></data>
+  <data name="OverwriteBodyOne" xml:space="preserve"><value>Dokumentu hauetako batek izen bereko Markdown fitxategi bat du jada ondoan.
+
+Bai: ordeztu.
+Ez: gorde lehengoa eta gorde berria beste izen batekin.
+Utzi: ez bihurtu.</value></data>
+  <data name="OverwriteBody" xml:space="preserve"><value>Dokumentu hauetako {0}k izen bereko Markdown fitxategi bat dute jada ondoan.
+
+Bai: ordeztu.
+Ez: gorde lehengoak eta gorde berriak beste izen batekin.
+Utzi: ez bihurtu.</value></data>
+  <data name="LogHint" xml:space="preserve"><value>
+
+Xehetasunak hemen gordetzen dira: {0}</value></data>
+  <data name="UpdateMightFix" xml:space="preserve"><value>MdPipe {0} atera da, eta agian hau konpontzen du. Zuk {1} duzu.</value></data>
+  <data name="UpdateGetIt" xml:space="preserve"><value>Lortu</value></data>
+  <data name="UpdateDismiss" xml:space="preserve"><value>Ezkutatu hurrengo arte</value></data>
+  <data name="SkippedFolderOne" xml:space="preserve"><value>Irakurtzeko baimenik ez duzun karpeta 1 saltatu da.</value></data>
+  <data name="SkippedFolderMany" xml:space="preserve"><value>Irakurtzeko baimenik ez duzun {0} karpeta saltatu dira.</value></data>
+  <data name="PythonMissingStatus" xml:space="preserve"><value>Python falta da. Instalatu Python 3.10 edo berriagoa eta ireki berriro aplikazioa.</value></data>
+  <data name="PythonMissingTitle" xml:space="preserve"><value>Python falta da</value></data>
+  <data name="PythonMissingBody" xml:space="preserve"><value>MdPipe-k Python 3.10 edo berriagoa behar du sisteman instalatuta.
+
+Deskargatu doan python.org gunetik, instalatu, eta ireki berriro MdPipe.</value></data>
+  <data name="SetupUnfinishedStatus" xml:space="preserve"><value>Ezin izan da MarkItDown konfiguratzen amaitu.</value></data>
+  <data name="SetupUnfinishedTitle" xml:space="preserve"><value>Konfigurazioa ezin izan da amaitu</value></data>
+  <data name="SetupUnfinishedBody" xml:space="preserve"><value>MdPipe-k ezin izan du hasierako konfigurazioa amaitu.
+
+{0}
+
+Lehen aldian Interneta behar du python.org eta PyPI guneetatik deskargatzeko. Enpresa-sare batean, proxy batek, suebaki batek, VPN batek edo antibirus batek blokea dezakete.</value></data>
+  <data name="PrepareFailedStatus" xml:space="preserve"><value>Ezin izan da MarkItDown prestatu.</value></data>
+  <data name="PrepareFailedTitle" xml:space="preserve"><value>Errorea MdPipe prestatzean</value></data>
+  <data name="SetupFailedStatus" xml:space="preserve"><value>Ezin izan da konfigurazioa amaitu.</value></data>
+  <data name="SetupFailedBody" xml:space="preserve"><value>MdPipe-k ezin izan du konfigurazioa amaitu.
+
+{0}</value></data>
+  <data name="UnexpectedErrorBody" xml:space="preserve"><value>Ustekabeko errore bat gertatu da:
+
+{0}</value></data>
+  <data name="StatePending" xml:space="preserve"><value>Zain</value></data>
+  <data name="StateConverting" xml:space="preserve"><value>Bihurtzen…</value></data>
+  <data name="StateConvertingPages" xml:space="preserve"><value>Bihurtzen… {1} orritik {0}</value></data>
+  <data name="StateConverted" xml:space="preserve"><value>Bihurtuta</value></data>
+  <data name="StateSkipped" xml:space="preserve"><value>Saltatuta</value></data>
+  <data name="StateError" xml:space="preserve"><value>Errorea: {0}</value></data>
+  <data name="ChooseFilesTitle" xml:space="preserve"><value>Aukeratu bihurtu nahi dituzun fitxategiak</value></data>
+  <data name="SupportedDocuments" xml:space="preserve"><value>Dokumentu bateragarriak</value></data>
+  <data name="AllFiles" xml:space="preserve"><value>Fitxategi guztiak</value></data>
+  <data name="ChooseOutputTitle" xml:space="preserve"><value>Aukeratu non gorde Markdown fitxategiak</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>MdPipe-ri buruz</value></data>
+  <data name="DevelopedBy" xml:space="preserve"><value>GARATZAILEA</value></data>
+  <data name="Web" xml:space="preserve"><value>Webgunea</value></data>
+  <data name="Email" xml:space="preserve"><value>Posta</value></data>
+  <data name="Project" xml:space="preserve"><value>Proiektua</value></data>
+  <data name="Close" xml:space="preserve"><value>Itxi</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>{0} bertsioa</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>MdPipe proiektu independente eta ez-ofiziala da. Ez dago Microsoft-ekin lotuta, eta Microsoft-ek ez du babesten. Microsoft MarkItDown erabiltzen du (MIT lizentzia), PyPI-tik deskargatzen dena behar denean.</value></data>
+  <data name="FormatsTitle" xml:space="preserve"><value>Zer bihur dezakeen MdPipe-k</value></data>
+  <data name="FormatsFromEngine" xml:space="preserve"><value>MarkItDown {0}-tik irakurria, ordenagailu honetan instalatutako motorra.</value></data>
+  <data name="FormatsFromBundle" xml:space="preserve"><value>MdPipe-k berez ezagutzen dituen formatuak. Konfiguratzen amaitzen duenean, zerrenda hau ordenagailu honetako motorretik zuzenean etorriko da.</value></data>
+  <data name="FormatsCount" xml:space="preserve"><value>{0} formatu.</value></data>
+  <data name="FormatsNote" xml:space="preserve"><value>Fitxategi bat arrastatzen baduzu, bihurtu egiten da luzapena edozein dela ere; zerrenda honek karpeta oso bat askatzean jasotzen dena mugatzen du soilik. Markatu «Probatu karpetako fitxategi guztiekin» besteekin ere saiatzeko eta motorrak barruan dutenaren arabera erabaki dezan.</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>Berrikuntzak</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>MdPipe-ren berrikuntzak</value></data>
+  <data name="ReleaseDateFormat" xml:space="preserve"><value>yyyy'ko' MMMM'ren' d'a'</value></data>
+  <data name="Options" xml:space="preserve"><value>Aukerak</value></data>
+  <data name="ModePrivate" xml:space="preserve"><value>Pribatua</value></data>
+  <data name="ModeConnected" xml:space="preserve"><value>Konektatuta: {0}</value></data>
+  <data name="ModePrivateTip" xml:space="preserve"><value>Ezer ez da zure ordenagailutik ateratzen: bihurtzaileak ez du sarerik.</value></data>
+  <data name="ModeConnectedTip" xml:space="preserve"><value>Aukera batzuek Interneta erabiltzen dute. Aukeratu Pribatua Aukeretan guztiak itzaltzeko.</value></data>
+  <data name="FeatureWeb" xml:space="preserve"><value>web-orriak</value></data>
+  <data name="FeatureOllama" xml:space="preserve"><value>irudiak Ollama-rekin</value></data>
+  <data name="FeatureOpenAi" xml:space="preserve"><value>irudiak OpenAI-rekin</value></data>
+  <data name="FeatureAzure" xml:space="preserve"><value>dokumentuak Azure-rekin</value></data>
+  <data name="WebAddressHint" xml:space="preserve"><value>Itsatsi web-helbide bat</value></data>
+  <data name="AddWebAddress" xml:space="preserve"><value>Gehitu</value></data>
+  <data name="NotAWebAddress" xml:space="preserve"><value>Hori ez da web-helbide bat. http:// edo https:// hasiera izan behar du.</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>MdPipe-ren aukerak</value></data>
+  <data name="ModePrivateText" xml:space="preserve"><value>Ezer ez da zure ordenagailutik ateratzen. Bihurtzaileak ez du sarerik.</value></data>
+  <data name="ModeConnectedText" xml:space="preserve"><value>Aktibatu nahi duzuna bakarrik. Aukera bakoitzak esaten du zer ateratzen den zure ordenagailutik eta nora.</value></data>
+  <data name="OptWeb" xml:space="preserve"><value>Bihurtu web-orriak eta YouTube bideoak</value></data>
+  <data name="OptWebDetail" xml:space="preserve"><value>Itsatsi helbide bat leiho nagusian eta MdPipe-k orria deskargatzen du.</value></data>
+  <data name="TagNoUpload" xml:space="preserve"><value>Ez ditu zure fitxategiak igotzen</value></data>
+  <data name="TagFree" xml:space="preserve"><value>Doan</value></data>
+  <data name="OptImages" xml:space="preserve"><value>Irakurri irudiak eta eskaneatutako PDFak</value></data>
+  <data name="OptImagesDetail" xml:space="preserve"><value>Ikusmen-eredu batek irudietako, dokumentuen argazkietako eta eskaneatuetako testua irakurtzen du.</value></data>
+  <data name="ProviderOllama" xml:space="preserve"><value>Ordenagailu honetan, Ollama-rekin</value></data>
+  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Ollama irekita eta ikusmen-eredu bat behar ditu, adibidez qwen2.5vl:3b.</value></data>
+  <data name="TagStaysHere" xml:space="preserve"><value>Zure ordenagailuan geratzen da</value></data>
+  <data name="ProviderOpenAi" xml:space="preserve"><value>OpenAI, edo API bera duen beste zerbitzu bat</value></data>
+  <data name="TagUploadsImages" xml:space="preserve"><value>Irudiak zerbitzu horretara igotzen ditu</value></data>
+  <data name="TagMayCost" xml:space="preserve"><value>Dirua kosta daiteke</value></data>
+  <data name="ProviderAzure" xml:space="preserve"><value>Azure Document Intelligence</value></data>
+  <data name="TagUploadsDocuments" xml:space="preserve"><value>Dokumentu osoak zure Azure-ra igotzen ditu</value></data>
+  <data name="FieldAddress" xml:space="preserve"><value>Helbidea</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Eredua</value></data>
+  <data name="FieldKey" xml:space="preserve"><value>Gakoa</value></data>
+  <data name="KeySaved" xml:space="preserve"><value>Gordeta. Utzi hutsik mantentzeko.</value></data>
+  <data name="KeyStoredNote" xml:space="preserve"><value>Gakoak zifratuta gordetzen dira, zure Windows kontuarentzat bakarrik.</value></data>
+  <data name="OptUpdates" xml:space="preserve"><value>Bilatu bertsio berriak abiaraztean</value></data>
+  <data name="OptUpdatesDetail" xml:space="preserve"><value>Fitxategi txiki bat deskargatzen du GitHub-etik. Desmarkatu, eta MdPipe ez da inoiz bere kabuz konektatuko.</value></data>
+  <data name="Save" xml:space="preserve"><value>Gorde</value></data>
+  <data name="NeedsOllamaModel" xml:space="preserve"><value>Idatzi Ollama ereduaren izena.</value></data>
+  <data name="NeedsOpenAiKey" xml:space="preserve"><value>Idatzi gakoa eta eredua, edo aukeratu irudiak irakurtzeko beste modu bat.</value></data>
+  <data name="NeedsAzure" xml:space="preserve"><value>Idatzi zure Azure baliabidearen helbidea eta gakoa.</value></data>
+  <data name="NeedsAddress" xml:space="preserve"><value>Helbideak http:// edo https:// hasiera izan behar du.</value></data>
+  <data name="InstallingFeatures" xml:space="preserve"><value>Aukerek behar dutena deskargatzen…</value></data>
+  <data name="OptionsSaved" xml:space="preserve"><value>Aukerak gordeta</value></data>
+  <data name="FeaturesFailedTitle" xml:space="preserve"><value>Ezin izan da aukerek behar dutena deskargatu</value></data>
+  <data name="FeaturesFailedBody" xml:space="preserve"><value>Aukerak gorde dira, baina ezin izan da behar dutena deskargatu. Egiaztatu konexioa eta gorde berriro.
+
+{0}</value></data>
+  <data name="ModeConnectedLabel" xml:space="preserve"><value>Konektatuta</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Hizkuntza</value></data>
+</root>

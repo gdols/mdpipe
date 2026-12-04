@@ -12,10 +12,10 @@
   "updatedAt": "2026-12-03",
   "notes": "0.1.10 validated with MdPipe's worker on real PDF, DOCX, XLSX, HTML, CSV and ZIP files: output identical to 0.1.9 once its new size limits are raised, which the worker does. Audio still goes to Google, now over HTTPS, so MdPipe still refuses it.",
   "app": {
-    "latestVersion": "0.10.0",
-    "releaseUrl": "https://github.com/gdols/MdPipe/releases/tag/v0.10.0",
-    "downloadUrl": "https://github.com/gdols/MdPipe/releases/download/v0.10.0/MdPipe.exe",
+    "latestVersion": "1.0.0",
+    "releaseUrl": "https://github.com/gdols/MdPipe/releases/tag/v1.0.0",
+    "downloadUrl": "https://github.com/gdols/MdPipe/releases/download/v1.0.0/MdPipe.exe",
     "criticalBelow": "0.6.1",
-    "notes": "Long PDFs are converted in parts and show their progress, MarkItDown 0.1.10, and a What's new window."
+    "notes": "MdPipe 1.0: a private mode that is enforced, optional connected features, an engine pack for computers with no internet, and long PDFs in parts."
   }
 }

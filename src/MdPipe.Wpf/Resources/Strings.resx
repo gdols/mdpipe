@@ -151,8 +151,6 @@ The first run needs internet to download from python.org and PyPI. On a company 
   <data name="WhatsNew" xml:space="preserve"><value>What's new</value></data>
   <data name="WhatsNewTitle" xml:space="preserve"><value>What's new in MdPipe</value></data>
   <data name="ReleaseDateFormat" xml:space="preserve"><value>MMMM d, yyyy</value></data>
-  <data name="SwitchLanguage" xml:space="preserve"><value>Español</value></data>
-  <data name="SwitchLanguageTip" xml:space="preserve"><value>Show MdPipe in Spanish</value></data>
   <data name="Options" xml:space="preserve"><value>Options</value></data>
   <data name="ModePrivate" xml:space="preserve"><value>Private</value></data>
   <data name="ModeConnected" xml:space="preserve"><value>Connected: {0}</value></data>
@@ -175,7 +173,7 @@ The first run needs internet to download from python.org and PyPI. On a company 
   <data name="OptImages" xml:space="preserve"><value>Read images and scanned PDFs</value></data>
   <data name="OptImagesDetail" xml:space="preserve"><value>A vision model reads the text in pictures, photos of documents and scans.</value></data>
   <data name="ProviderOllama" xml:space="preserve"><value>On this computer, with Ollama</value></data>
-  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Needs Ollama running and a vision model, such as qwen2.5vl.</value></data>
+  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Needs Ollama running and a vision model, such as qwen2.5vl:3b.</value></data>
   <data name="TagStaysHere" xml:space="preserve"><value>Stays on your computer</value></data>
   <data name="ProviderOpenAi" xml:space="preserve"><value>OpenAI, or a service with the same API</value></data>
   <data name="TagUploadsImages" xml:space="preserve"><value>Uploads the images to that service</value></data>
@@ -201,4 +199,5 @@ The first run needs internet to download from python.org and PyPI. On a company 
 
 {0}</value></data>
   <data name="ModeConnectedLabel" xml:space="preserve"><value>Connected</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Language</value></data>
 </root>

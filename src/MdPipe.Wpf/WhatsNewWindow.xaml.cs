@@ -24,10 +24,14 @@ public partial class WhatsNewWindow : Window
             Releases.Children.Add(Build(release, culture));
     }
 
-    /// <summary>The Spanish changelog on a Spanish Windows, the English one everywhere else.</summary>
+    /// <summary>
+    /// The changelog is kept in English and Spanish only. Spanish for Spanish, and for Catalan,
+    /// Galician and Basque, whose readers are far likelier to read it than English.
+    /// </summary>
     public static IReadOnlyList<Release> Load(CultureInfo culture)
     {
-        var name = culture.TwoLetterISOLanguageName == "es" ? "MdPipe.Wpf.CHANGELOG.es.md" : "MdPipe.Wpf.CHANGELOG.md";
+        var name = culture.TwoLetterISOLanguageName is "es" or "ca" or "gl" or "eu"
+            ? "MdPipe.Wpf.CHANGELOG.es.md" : "MdPipe.Wpf.CHANGELOG.md";
         using var stream = typeof(WhatsNewWindow).Assembly.GetManifestResourceStream(name);
         if (stream is null) return [];
 

@@ -20,7 +20,8 @@ public sealed class StringsTests : IDisposable
     [InlineData("en", "Convert to Markdown")]
     [InlineData("es", "Convertir a Markdown")]
     [InlineData("es-ES", "Convertir a Markdown")]
-    [InlineData("fr", "Convert to Markdown")]   // no French satellite: falls back to the neutral one
+    [InlineData("fr", "Convertir en Markdown")]
+    [InlineData("ru", "Convert to Markdown")]   // no Russian satellite: falls back to the neutral one
     public void UiTextFollowsTheCulture(string culture, string expected)
     {
         Strings.Culture = new CultureInfo(culture);
@@ -31,7 +32,9 @@ public sealed class StringsTests : IDisposable
     [Theory]
     [InlineData("es", "Convertir a Markdown")]
     [InlineData("en", "Convert to Markdown")]
-    [InlineData("fr", "Convert to Markdown")]   // not one MdPipe has: left as it was
+    [InlineData("pt-BR", "Converter para Markdown")]
+    [InlineData("ja", "Markdown に変換")]
+    [InlineData("ru", "Convert to Markdown")]   // not one MdPipe has: left as it was
     [InlineData(null, "Convert to Markdown")]   // nothing chosen: follows Windows
     public void APickedLanguage_OverridesWindows(string? picked, string expected)
     {
@@ -42,31 +45,62 @@ public sealed class StringsTests : IDisposable
         Strings.ConvertToMarkdown.Should().Be(expected);
     }
 
-    [Fact]
-    public void TheLanguageLink_IsNamedInTheLanguageItSwitchesTo()
-    {
-        Strings.Culture = new CultureInfo("es");
-        Strings.SwitchLanguage.Should().Be("English");
+    public static TheoryData<string> Languages =>
+        [.. InterfaceLanguage.Available.Where(l => l.Code != "en").Select(l => l.Code)];
 
-        Strings.Culture = new CultureInfo("en");
-        Strings.SwitchLanguage.Should().Be("Español");
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void EveryLanguage_HasEveryString(string code)
+    {
+        // A key missing from a translation silently falls back to English, which would show up as
+        // one stray English label in an otherwise translated window.
+        var english = Strings.ResourceManager.GetResourceSet(new CultureInfo("en"), true, true)!;
+        var translated = Strings.ResourceManager.GetResourceSet(new CultureInfo(code), true, false);
+
+        translated.Should().NotBeNull($"Strings.{code}.resx should be built into the app");
+        english.Cast<System.Collections.DictionaryEntry>()
+            .Select(e => (string)e.Key)
+            .Where(key => translated!.GetString(key) is null)
+            .Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("es-MX", "es")]
+    [InlineData("ca-ES", "ca")]
+    [InlineData("zh-CN", "zh-Hans")]
+    [InlineData("fr-CA", "fr")]
+    [InlineData("pt-BR", "pt-BR")]
+    [InlineData("ru-RU", "en")]       // none close: English
+    public void TheListShowsTheClosestLanguageToWindows(string windows, string shown)
+    {
+        Strings.Culture = new CultureInfo(windows);
+
+        InterfaceLanguage.Current.Code.Should().Be(shown);
     }
 
     [Fact]
-    public void EverySpanishStringIsTranslated()
+    public void EveryLanguage_IsNamedInItself_AndHasAFlag()
     {
-        // A key missing from the Spanish file silently falls back to English, which would show up as
-        // one stray English label in an otherwise Spanish window.
-        var english = Strings.ResourceManager.GetResourceSet(new CultureInfo("en"), true, true)!;
-        var spanish = Strings.ResourceManager.GetResourceSet(new CultureInfo("es"), true, false)!;
+        InterfaceLanguage.Available.Select(l => l.Code).Should().OnlyHaveUniqueItems();
+        foreach (var language in InterfaceLanguage.Available)
+        {
+            language.NativeName.Should().NotBeNullOrWhiteSpace();
+            var flag = Flags.For(language.Code) as System.Windows.Media.DrawingImage;
+            flag.Should().NotBeNull();
+            // The fallback is one grey rectangle and a border; a real flag draws more than that.
+            ((System.Windows.Media.DrawingGroup)flag!.Drawing).Children.Count.Should().BeGreaterThan(0);
+        }
+    }
 
-        var untranslated = english
-            .Cast<System.Collections.DictionaryEntry>()
-            .Select(e => (string)e.Key)
-            .Where(key => spanish.GetString(key) is null)
-            .ToList();
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void TheReleaseDate_ReadsInEveryLanguage(string code)
+    {
+        Strings.Culture = new CultureInfo(code);
 
-        untranslated.Should().BeEmpty();
+        var date = new DateOnly(2026, 12, 4).ToString(Strings.ReleaseDateFormat, Strings.Culture);
+
+        date.Should().Contain("2026").And.Contain("4");
     }
 
     [Fact]

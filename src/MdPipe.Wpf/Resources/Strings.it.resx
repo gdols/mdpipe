@@ -1,0 +1,203 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>MdPipe - Convertitore Markdown</value></data>
+  <data name="Tagline" xml:space="preserve"><value>Converti i tuoi documenti in Markdown. Senza complicazioni.</value></data>
+  <data name="Reinstall" xml:space="preserve"><value>Reinstalla</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Trascina qui i tuoi file</value></data>
+  <data name="DropSubtitle" xml:space="preserve"><value>o fai clic per sceglierli  ·  PDF, Word, Excel, PowerPoint, HTML, Outlook…</value></data>
+  <data name="NoFilesYet" xml:space="preserve"><value>Non hai ancora aggiunto file.</value></data>
+  <data name="TryEveryFile" xml:space="preserve"><value>Prova tutti i file della cartella, non solo i formati conosciuti</value></data>
+  <data name="TryEveryFileTip" xml:space="preserve"><value>Utile per i file con l'estensione sbagliata o senza estensione. Il motore decide in base al contenuto.</value></data>
+  <data name="WhatCanItConvert" xml:space="preserve"><value>Che cosa può convertire?</value></data>
+  <data name="SaveTo" xml:space="preserve"><value>Salva in:</value></data>
+  <data name="Change" xml:space="preserve"><value>Cambia…</value></data>
+  <data name="ClearList" xml:space="preserve"><value>Svuota elenco</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Apri cartella</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="ConvertToMarkdown" xml:space="preserve"><value>Converti in Markdown</value></data>
+  <data name="About" xml:space="preserve"><value>Informazioni</value></data>
+  <data name="NextToEachOriginal" xml:space="preserve"><value>Accanto a ogni file originale</value></data>
+  <data name="Starting" xml:space="preserve"><value>Avvio…</value></data>
+  <data name="Reinstalling" xml:space="preserve"><value>Reinstallazione dell'ambiente…</value></data>
+  <data name="ReadyWithVersion" xml:space="preserve"><value>Pronto · MarkItDown {0}</value></data>
+  <data name="ConvertingFiles" xml:space="preserve"><value>Conversione dei file…</value></data>
+  <data name="DoneCount" xml:space="preserve"><value>Fatto · {0} file convertiti</value></data>
+  <data name="DoneCountOne" xml:space="preserve"><value>Fatto · 1 file convertito</value></data>
+  <data name="CancelledCount" xml:space="preserve"><value>Annullato · {0} file convertiti finora</value></data>
+  <data name="CancelledCountOne" xml:space="preserve"><value>Annullato · 1 file convertito finora</value></data>
+  <data name="DoneWithSkipped" xml:space="preserve"><value>Fatto · convertiti: {0} · saltati: {1}</value></data>
+  <data name="FinishedWithWarnings" xml:space="preserve"><value>Finito con avvisi · {0}/{1} convertiti</value></data>
+  <data name="RenamedNote" xml:space="preserve"><value> · {0} rinominati per non sovrascrivere nulla</value></data>
+  <data name="RenamedNoteOne" xml:space="preserve"><value> · 1 rinominato per non sovrascrivere nulla</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Ricerca nelle cartelle...</value></data>
+  <data name="ScanningFound" xml:space="preserve"><value>Ricerca nelle cartelle... {0} file trovati</value></data>
+  <data name="ScanningFoundOne" xml:space="preserve"><value>Ricerca nelle cartelle... 1 file trovato</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Ricerca interrotta. Sono stati aggiunti {0} file.</value></data>
+  <data name="ScanCancelledOne" xml:space="preserve"><value>Ricerca interrotta. È stato aggiunto 1 file.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>È disponibile MdPipe {0}. Tu hai la {1}.</value></data>
+  <data name="UpdateCritical" xml:space="preserve"><value>È disponibile MdPipe {0} e la tua versione, la {1}, ha un problema noto.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Aggiorna ora</value></data>
+  <data name="UpdateConfirmTitle" xml:space="preserve"><value>Aggiorna MdPipe</value></data>
+  <data name="UpdateConfirmBody" xml:space="preserve"><value>MdPipe scaricherà la versione {0}, la controllerà e si riavvierà.
+
+I tuoi file e le impostazioni non vengono toccati. Con una connessione normale ci vuole circa un minuto.</value></data>
+  <data name="UpdateRestarting" xml:space="preserve"><value>Riavvio con la nuova versione...</value></data>
+  <data name="UpdateFailedStatus" xml:space="preserve"><value>L'aggiornamento non è andato a buon fine. Non è cambiato nulla.</value></data>
+  <data name="UpdateFailedTitle" xml:space="preserve"><value>Aggiornamento non installato</value></data>
+  <data name="UpdateFailedBody" xml:space="preserve"><value>MdPipe non è riuscito ad aggiornarsi:
+
+{0}
+
+Sul tuo computer non è cambiato nulla. Vuoi aprire la pagina di download e farlo a mano?</value></data>
+  <data name="OpenLinkFailedTitle" xml:space="preserve"><value>Impossibile aprire il browser. L'indirizzo è:</value></data>
+  <data name="RestartFailedTitle" xml:space="preserve"><value>MdPipe è stato aggiornato</value></data>
+  <data name="RestartFailedBody" xml:space="preserve"><value>L'aggiornamento è installato, ma la nuova versione non si è avviata da qui. Chiudi MdPipe e riaprilo.</value></data>
+  <data name="OverwriteTitle" xml:space="preserve"><value>Alcuni file esistono già</value></data>
+  <data name="OverwriteBodyOne" xml:space="preserve"><value>Accanto a uno di questi documenti c'è già un file Markdown con lo stesso nome.
+
+Sì: sostituiscilo.
+No: tienilo e salva il nuovo con un altro nome.
+Annulla: non convertire.</value></data>
+  <data name="OverwriteBody" xml:space="preserve"><value>Accanto a {0} di questi documenti c'è già un file Markdown con lo stesso nome.
+
+Sì: sostituiscili.
+No: tienili e salva i nuovi con un altro nome.
+Annulla: non convertire.</value></data>
+  <data name="LogHint" xml:space="preserve"><value>
+
+I dettagli sono salvati in {0}</value></data>
+  <data name="UpdateMightFix" xml:space="preserve"><value>È uscito MdPipe {0} e forse risolve il problema. Tu hai la {1}.</value></data>
+  <data name="UpdateGetIt" xml:space="preserve"><value>Scaricala</value></data>
+  <data name="UpdateDismiss" xml:space="preserve"><value>Nascondi fino alla prossima volta</value></data>
+  <data name="SkippedFolderOne" xml:space="preserve"><value>È stata saltata 1 cartella che non hai il permesso di leggere.</value></data>
+  <data name="SkippedFolderMany" xml:space="preserve"><value>Sono state saltate {0} cartelle che non hai il permesso di leggere.</value></data>
+  <data name="PythonMissingStatus" xml:space="preserve"><value>Manca Python. Installa Python 3.10 o successivo e riapri l'app.</value></data>
+  <data name="PythonMissingTitle" xml:space="preserve"><value>Manca Python</value></data>
+  <data name="PythonMissingBody" xml:space="preserve"><value>MdPipe ha bisogno di Python 3.10 o successivo installato nel sistema.
+
+Scaricalo gratis da python.org, installalo e riapri MdPipe.</value></data>
+  <data name="SetupUnfinishedStatus" xml:space="preserve"><value>Impossibile completare la configurazione di MarkItDown.</value></data>
+  <data name="SetupUnfinishedTitle" xml:space="preserve"><value>La configurazione non è stata completata</value></data>
+  <data name="SetupUnfinishedBody" xml:space="preserve"><value>MdPipe non è riuscito a completare la prima configurazione.
+
+{0}
+
+La prima volta serve internet per scaricare da python.org e PyPI. In una rete aziendale, un proxy, un firewall, una VPN o un antivirus possono bloccarlo.</value></data>
+  <data name="PrepareFailedStatus" xml:space="preserve"><value>Impossibile preparare MarkItDown.</value></data>
+  <data name="PrepareFailedTitle" xml:space="preserve"><value>Errore nella preparazione di MdPipe</value></data>
+  <data name="SetupFailedStatus" xml:space="preserve"><value>Impossibile completare la configurazione.</value></data>
+  <data name="SetupFailedBody" xml:space="preserve"><value>MdPipe non è riuscito a completare la configurazione.
+
+{0}</value></data>
+  <data name="UnexpectedErrorBody" xml:space="preserve"><value>Si è verificato un errore imprevisto:
+
+{0}</value></data>
+  <data name="StatePending" xml:space="preserve"><value>In attesa</value></data>
+  <data name="StateConverting" xml:space="preserve"><value>Conversione…</value></data>
+  <data name="StateConvertingPages" xml:space="preserve"><value>Conversione… {0} di {1} pagine</value></data>
+  <data name="StateConverted" xml:space="preserve"><value>Convertito</value></data>
+  <data name="StateSkipped" xml:space="preserve"><value>Saltato</value></data>
+  <data name="StateError" xml:space="preserve"><value>Errore: {0}</value></data>
+  <data name="ChooseFilesTitle" xml:space="preserve"><value>Scegli i file da convertire</value></data>
+  <data name="SupportedDocuments" xml:space="preserve"><value>Documenti supportati</value></data>
+  <data name="AllFiles" xml:space="preserve"><value>Tutti i file</value></data>
+  <data name="ChooseOutputTitle" xml:space="preserve"><value>Scegli dove salvare i file Markdown</value></data>
+  <data name="AboutTitle" xml:space="preserve"><value>Informazioni su MdPipe</value></data>
+  <data name="DevelopedBy" xml:space="preserve"><value>SVILUPPATO DA</value></data>
+  <data name="Web" xml:space="preserve"><value>Sito web</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Project" xml:space="preserve"><value>Progetto</value></data>
+  <data name="Close" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Versione {0}</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>MdPipe è un progetto indipendente e non ufficiale. Non è affiliato a Microsoft né sponsorizzato da Microsoft. Usa Microsoft MarkItDown (licenza MIT), che viene scaricato da PyPI quando serve.</value></data>
+  <data name="FormatsTitle" xml:space="preserve"><value>Che cosa può convertire MdPipe</value></data>
+  <data name="FormatsFromEngine" xml:space="preserve"><value>Letto da MarkItDown {0}, il motore installato su questo computer.</value></data>
+  <data name="FormatsFromBundle" xml:space="preserve"><value>I formati che MdPipe conosce di serie. Quando avrà finito di configurarsi, questo elenco arriverà direttamente dal motore di questo computer.</value></data>
+  <data name="FormatsCount" xml:space="preserve"><value>{0} formati.</value></data>
+  <data name="FormatsNote" xml:space="preserve"><value>Un file trascinato viene convertito qualunque sia la sua estensione; questo elenco limita solo ciò che viene raccolto quando rilasci un'intera cartella. Spunta «Prova tutti i file» per tentare anche gli altri e lasciare che il motore decida in base al contenuto.</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>Novità</value></data>
+  <data name="WhatsNewTitle" xml:space="preserve"><value>Novità di MdPipe</value></data>
+  <data name="ReleaseDateFormat" xml:space="preserve"><value>d MMMM yyyy</value></data>
+  <data name="Options" xml:space="preserve"><value>Opzioni</value></data>
+  <data name="ModePrivate" xml:space="preserve"><value>Privato</value></data>
+  <data name="ModeConnected" xml:space="preserve"><value>Connesso: {0}</value></data>
+  <data name="ModePrivateTip" xml:space="preserve"><value>Niente lascia il tuo computer: il convertitore non ha rete.</value></data>
+  <data name="ModeConnectedTip" xml:space="preserve"><value>Alcune opzioni usano internet. Scegli Privato nelle Opzioni per spegnerle tutte.</value></data>
+  <data name="FeatureWeb" xml:space="preserve"><value>pagine web</value></data>
+  <data name="FeatureOllama" xml:space="preserve"><value>immagini con Ollama</value></data>
+  <data name="FeatureOpenAi" xml:space="preserve"><value>immagini con OpenAI</value></data>
+  <data name="FeatureAzure" xml:space="preserve"><value>documenti con Azure</value></data>
+  <data name="WebAddressHint" xml:space="preserve"><value>Incolla un indirizzo web</value></data>
+  <data name="AddWebAddress" xml:space="preserve"><value>Aggiungi</value></data>
+  <data name="NotAWebAddress" xml:space="preserve"><value>Questo non è un indirizzo web. Deve iniziare con http:// o https://.</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Opzioni di MdPipe</value></data>
+  <data name="ModePrivateText" xml:space="preserve"><value>Niente lascia il tuo computer. Il convertitore non ha alcun accesso alla rete.</value></data>
+  <data name="ModeConnectedText" xml:space="preserve"><value>Attiva solo ciò che vuoi. Ogni opzione dice che cosa lascia il tuo computer e dove va.</value></data>
+  <data name="OptWeb" xml:space="preserve"><value>Convertire pagine web e video di YouTube</value></data>
+  <data name="OptWebDetail" xml:space="preserve"><value>Incolla un indirizzo nella finestra principale e MdPipe scarica la pagina.</value></data>
+  <data name="TagNoUpload" xml:space="preserve"><value>Non carica i tuoi file</value></data>
+  <data name="TagFree" xml:space="preserve"><value>Gratis</value></data>
+  <data name="OptImages" xml:space="preserve"><value>Leggere immagini e PDF scansionati</value></data>
+  <data name="OptImagesDetail" xml:space="preserve"><value>Un modello di visione legge il testo di immagini, foto di documenti e scansioni.</value></data>
+  <data name="ProviderOllama" xml:space="preserve"><value>Su questo computer, con Ollama</value></data>
+  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Serve Ollama aperto e un modello di visione, come qwen2.5vl:3b.</value></data>
+  <data name="TagStaysHere" xml:space="preserve"><value>Resta sul tuo computer</value></data>
+  <data name="ProviderOpenAi" xml:space="preserve"><value>OpenAI, o un servizio con la stessa API</value></data>
+  <data name="TagUploadsImages" xml:space="preserve"><value>Carica le immagini su quel servizio</value></data>
+  <data name="TagMayCost" xml:space="preserve"><value>Può costare</value></data>
+  <data name="ProviderAzure" xml:space="preserve"><value>Azure Document Intelligence</value></data>
+  <data name="TagUploadsDocuments" xml:space="preserve"><value>Carica i documenti interi sul tuo Azure</value></data>
+  <data name="FieldAddress" xml:space="preserve"><value>Indirizzo</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Modello</value></data>
+  <data name="FieldKey" xml:space="preserve"><value>Chiave</value></data>
+  <data name="KeySaved" xml:space="preserve"><value>Salvata. Lasciala vuota per tenerla.</value></data>
+  <data name="KeyStoredNote" xml:space="preserve"><value>Le chiavi sono salvate cifrate, solo per il tuo account Windows.</value></data>
+  <data name="OptUpdates" xml:space="preserve"><value>Cercare nuove versioni all'avvio</value></data>
+  <data name="OptUpdatesDetail" xml:space="preserve"><value>Scarica un piccolo file da GitHub. Togli la spunta e MdPipe non si collegherà mai da solo.</value></data>
+  <data name="Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="NeedsOllamaModel" xml:space="preserve"><value>Scrivi il nome del modello di Ollama.</value></data>
+  <data name="NeedsOpenAiKey" xml:space="preserve"><value>Scrivi la chiave e il modello, o scegli un altro modo di leggere le immagini.</value></data>
+  <data name="NeedsAzure" xml:space="preserve"><value>Scrivi l'indirizzo e la chiave della tua risorsa Azure.</value></data>
+  <data name="NeedsAddress" xml:space="preserve"><value>L'indirizzo deve iniziare con http:// o https://.</value></data>
+  <data name="InstallingFeatures" xml:space="preserve"><value>Download di ciò che serve alle opzioni…</value></data>
+  <data name="OptionsSaved" xml:space="preserve"><value>Opzioni salvate</value></data>
+  <data name="FeaturesFailedTitle" xml:space="preserve"><value>Impossibile scaricare ciò che serve alle opzioni</value></data>
+  <data name="FeaturesFailedBody" xml:space="preserve"><value>Le opzioni sono salvate, ma non è stato possibile scaricare ciò che serve. Controlla la connessione e salvale di nuovo.
+
+{0}</value></data>
+  <data name="ModeConnectedLabel" xml:space="preserve"><value>Connesso</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Lingua</value></data>
+</root>

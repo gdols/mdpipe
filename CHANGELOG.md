@@ -6,7 +6,7 @@ a `## version - date` heading. The one-line summary that MdPipe shows when a new
 comes from `app.notes` in [the manifest](manifest/markitdown-compat.json), so it is worth writing
 that line here first and copying it across.
 
-## 0.10.0 - 2026-12-03
+## 1.0.0 - 2026-12-04
 
 - **Private or connected, your choice.** MdPipe is private unless you say otherwise, and now that
   is enforced: the converter has no network at all, refused at the socket, so not a byte of your
@@ -38,8 +38,10 @@ that line here first and copying it across.
 - **Audio shows as Skipped, in grey.** MdPipe doesn't send audio to Google to transcribe it, and
   a file left out on purpose is not an error. The reason is there when you point at it, and it is
   no longer offered for converting again.
-- **Spanish or English, your choice.** A link at the bottom switches the language whatever
-  Windows is set to, and MdPipe remembers it. It used to follow Windows and nothing else.
+- **Thirteen languages, your choice.** English, Spanish, Catalan, Galician, Basque, French,
+  German, Italian, Brazilian Portuguese, Dutch, Polish, Japanese and Simplified Chinese, in a list
+  at the bottom of the window, each with its flag and named in itself. MdPipe starts in the one
+  closest to Windows and remembers the one you pick. It used to be Spanish or English only.
 - **What's new.** A link at the bottom of the window lists every version, its date and what it
   changed. After an update it shows a dot until you open it.
 - **Security fixes from the latest .NET updates.** The exe carries its own copy of .NET, so

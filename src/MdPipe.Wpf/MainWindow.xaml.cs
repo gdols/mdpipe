@@ -8,9 +8,19 @@ namespace MdPipe.Wpf;
 
 public partial class MainWindow : Window
 {
+    /// <summary>One line of the language list.</summary>
+    public sealed record LanguageItem(string Code, string NativeName, System.Windows.Media.ImageSource Flag);
+
+    private bool _languagePending;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        var items = InterfaceLanguage.Available.Select(l => new LanguageItem(l.Code, l.NativeName, Flags.For(l.Code))).ToList();
+        LanguagePicker.ItemsSource = items;
+        // Before the handler can see it: showing the current language is not choosing one.
+        LanguagePicker.SelectedItem = items.First(i => i.Code == InterfaceLanguage.Current.Code);
     }
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
@@ -102,12 +112,28 @@ public partial class MainWindow : Window
         new AboutWindow { Owner = this }.ShowDialog();
     }
 
-    private void LanguageLink_Click(object sender, RoutedEventArgs e)
+    private void LanguagePicker_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (ViewModel is not { } viewModel) return;
+        if (!IsLoaded) return;
 
-        var current = Strings.Culture ?? CultureInfo.CurrentUICulture;
-        viewModel.SetLanguage(current.TwoLetterISOLanguageName == "es" ? "en" : "es");
+        // With the list open this is the mouse passing over a choice, not the choice: wait for it to close.
+        if (LanguagePicker.IsDropDownOpen) _languagePending = true;
+        else SwitchToPickedLanguage();
+    }
+
+    private void LanguagePicker_DropDownClosed(object? sender, EventArgs e)
+    {
+        if (!_languagePending) return;
+        _languagePending = false;
+        SwitchToPickedLanguage();
+    }
+
+    private void SwitchToPickedLanguage()
+    {
+        if (ViewModel is not { } viewModel || LanguagePicker.SelectedItem is not LanguageItem picked) return;
+        if (picked.Code == InterfaceLanguage.Current.Code) return;
+
+        viewModel.SetLanguage(picked.Code);
 
         // Labels are read when a window is built, so it is built again, in the same place and with
         // the same list. The view model carries on as it was.

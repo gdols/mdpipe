@@ -3,7 +3,7 @@
 Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en español de
 [CHANGELOG.md](CHANGELOG.md), y la que enseña la ventana de novedades en un Windows en español.
 
-## 0.10.0 - 2026-12-03
+## 1.0.0 - 2026-12-04
 
 - **Privado o con conexión, tú eliges.** MdPipe es privado salvo que digas lo contrario, y ahora
   está garantizado: el conversor no tiene red, se le corta a nivel de sistema, así que ni un byte
@@ -36,8 +36,10 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
 - **El audio sale como Omitido, en gris.** MdPipe no manda el audio a Google para transcribirlo,
   y un archivo que se deja fuera a propósito no es un error. El motivo aparece al pasar el ratón
   por encima, y ya no se ofrece convertirlo otra vez.
-- **Español o inglés, como prefieras.** Un enlace abajo cambia el idioma esté Windows en el que
-  esté, y MdPipe lo recuerda. Antes seguía el idioma de Windows y nada más.
+- **Trece idiomas, como prefieras.** Inglés, español, catalán, gallego, euskera, francés, alemán,
+  italiano, portugués de Brasil, neerlandés, polaco, japonés y chino simplificado, en una lista
+  abajo de la ventana, cada uno con su bandera y escrito en su propio idioma. MdPipe arranca en el
+  más parecido al de Windows y recuerda el que elijas. Antes solo había español e inglés.
 - **Novedades.** Un enlace abajo de la ventana enseña cada versión, su fecha y lo que cambió.
   Después de una actualización lleva un punto hasta que lo abres.
 - **Correcciones de seguridad de las últimas actualizaciones de .NET.** El exe lleva su propia
