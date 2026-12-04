@@ -2,6 +2,7 @@
 
     python tests/engine/check_engine.py            (with the Python that has MarkItDown)
     python tests/engine/check_engine.py --update   (rewrite the expected files)
+    python tests/engine/check_engine.py --private-only   (an engine pack: no connected features)
 
 The unit tests drive a fake worker, so none of them would notice a new MarkItDown changing what
 comes out, or refusing a file it used to read. This does: every document goes through worker.py
@@ -18,6 +19,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import wave
 import zipfile
 import zlib
@@ -137,12 +141,57 @@ def write_photo_docx(path, megabytes):
             target.writestr(f"word/media/photo{i + 1}.jpeg", os.urandom(5 * 1024 * 1024))
 
 
+class FakeService(BaseHTTPRequestHandler):
+    """A web page and an OpenAI-style API, both on this computer, standing in for the internet and
+    for Ollama so the connected features can be checked without either."""
+
+    PAGE = ("<html><head><meta charset='utf-8'><title>Página de prueba</title></head><body>"
+            "<h1>Hola desde la web</h1><p>Texto con tildes: canción.</p></body></html>").encode("utf-8")
+
+    def log_message(self, *args):
+        pass
+
+    def answer(self, status, body, kind):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/pagina.html":
+            self.answer(200, self.PAGE, "text/html; charset=utf-8")
+        else:
+            self.answer(404, b"not here", "text/plain")
+
+    def do_POST(self):
+        request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        reply = {"id": "fake", "object": "chat.completion", "created": 0, "model": request.get("model"),
+                 "choices": [{"index": 0, "finish_reason": "stop",
+                              "message": {"role": "assistant", "content": "TEXTO RECONOCIDO"}}],
+                 "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}
+        self.answer(200, json.dumps(reply).encode(), "application/json")
+
+
+def write_scanned_pdf(path):
+    """A page that is only a picture, like a scan: no text for MarkItDown to find on its own."""
+    from PIL import Image, ImageDraw
+
+    page = Image.new("RGB", (600, 200), "white")
+    ImageDraw.Draw(page).text((40, 80), "Factura escaneada", fill="black")
+    page.save(path, "PDF")
+
+
 class Worker:
-    def __init__(self, stderr):
-        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    def __init__(self, stderr, env=None, offline=True):
+        """offline runs it under the test's own network block as well as its private default; the
+        connected checks run it as MdPipe would, with only the options it was given."""
+        full_env = dict(os.environ, PYTHONIOENCODING="utf-8", **(env or {}))
+        script = str(WORKER_DIR / "worker.py")
+        command = [sys.executable, "-c", OFFLINE, script] if offline else [sys.executable, script]
         self.process = subprocess.Popen(
-            [sys.executable, "-c", OFFLINE, str(WORKER_DIR / "worker.py")], stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=stderr, env=env, text=True, encoding="utf-8")
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr, env=full_env,
+            text=True, encoding="utf-8")
 
     def convert(self, path):
         """The answer for one file, and the progress messages that came before it."""
@@ -173,6 +222,66 @@ def same_as_expected(name, markdown, update):
         return False, f"no {expected.relative_to(ROOT)}, run with --update"
     want = expected.read_text(encoding="utf-8", newline="")
     return markdown == want, f"differs from {expected.relative_to(ROOT)}"
+
+
+def check_connected(docs):
+    """What changes when the user turns things on in Options, against the fake service."""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), FakeService)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    here = f"http://127.0.0.1:{server.server_address[1]}"
+    page = f"{here}/pagina.html"
+    write_scanned_pdf(docs / "escaneado.pdf")
+
+    def one(path, env):
+        w = Worker(subprocess.DEVNULL, env=env, offline=False)
+        try:
+            started = time.time()
+            reply, _ = w.convert(path)
+            return reply, time.time() - started
+        finally:
+            w.close()
+
+    try:
+        reply, _ = one(page, {})
+        check("private: a web address is refused", not reply["ok"] and "Options" in reply.get("error", ""), str(reply))
+
+        reply, _ = one(page, {"MDPIPE_NETWORK": "any", "MDPIPE_WEB": "1"})
+        check("web on: the page is converted", reply.get("ok") and "Hola desde la web" in reply["markdown"]
+              and "canción" in reply["markdown"], str(reply.get("error")))
+
+        from importlib.metadata import version
+        if tuple(int(p) for p in version("markitdown").split(".")[:3]) < (0, 1, 10):
+            print("skip  reading images: markitdown-ocr needs MarkItDown 0.1.10, and MdPipe pins that")
+            return
+        try:
+            import markitdown_ocr  # noqa: F401
+            import openai  # noqa: F401
+        except ImportError:
+            check("reading images: markitdown-ocr and openai are installed", False,
+                  "run.ps1 installs them; by hand, pip install the 'images-llm' packages")
+            return
+
+        ollama = {"MDPIPE_NETWORK": "local", "MDPIPE_IMAGES": "ollama", "MDPIPE_LLM_URL": f"{here}/v1",
+                  "MDPIPE_LLM_MODEL": "fake", "MDPIPE_LLM_KEY": "ollama"}
+        reply, _ = one(docs / "blanco.png", ollama)
+        check("Ollama: an image is read", reply.get("ok") and "TEXTO RECONOCIDO" in reply["markdown"], str(reply))
+        reply, _ = one(docs / "escaneado.pdf", ollama)
+        check("Ollama: a scanned PDF is read", reply.get("ok") and "TEXTO RECONOCIDO" in reply["markdown"], str(reply))
+
+        # Allowed this computer only, pointed somewhere else: refused at once, not after a timeout.
+        reply, took = one(docs / "blanco.png", dict(ollama, MDPIPE_LLM_URL="http://10.255.255.1:9/v1"))
+        check("this computer only: anything further is blocked", not reply["ok"] and took < 15,
+              f"{took:.0f} s, {reply}")
+
+        # Private, with the same settings left behind: not even this computer.
+        reply, took = one(docs / "blanco.png", dict(ollama, MDPIPE_NETWORK="none"))
+        check("private: not even this computer", not reply["ok"] and took < 15, f"{took:.0f} s, {reply}")
+
+        reply, _ = one(docs / "blanco.png", dict(ollama, MDPIPE_LLM_URL="http://127.0.0.1:9/v1"))
+        check("Ollama not running: said plainly", not reply["ok"] and reply.get("final")
+              and "Ollama" in reply.get("error", ""), str(reply))
+    finally:
+        server.shutdown()
 
 
 def main():
@@ -263,6 +372,10 @@ def main():
                                  capture_output=True, text=True, encoding="utf-8").stdout
         extensions = "\n".join(json.loads(formats)["extensions"]) + "\n"
         check("--formats", *same_as_expected("formats", extensions, update))
+
+        # The engine pack is the private install and nothing more, so it has nothing to connect with.
+        if "--private-only" not in sys.argv:
+            check_connected(docs)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

@@ -206,6 +206,21 @@ public class SetupOrchestratorTests
     }
 
     [Fact]
+    public async Task WithUpdateChecksOff_NothingIsAskedOfTheRepository()
+    {
+        // The option for people who'd rather MdPipe never connected on its own. The engine version
+        // comes from the executable, so setup doesn't miss it.
+        _environment.Info = Ready("0.1.7");
+        var sut = BuildSut(BuildManifest("0.1.7", "0.1.7"), new AppRelease("9.9.9", "https://example.invalid/r"));
+        sut.LookForUpdates = false;
+
+        var result = await sut.RunAsync();
+
+        result.App.Should().BeNull();
+        (await sut.LatestReleaseAsync()).Should().BeNull();
+    }
+
+    [Fact]
     public async Task RunAsync_WhenNothingNeedsInstalling_StillChecksTheFormatCatalog()
     {
         // The catalog used to be written only as part of an install, so an environment that was
@@ -280,6 +295,14 @@ public class SetupOrchestratorTests
 
     private sealed class FakeEnvironmentManager : IPythonEnvironmentManager
     {
+        public Task<IReadOnlyList<string>> MissingFeaturesAsync(
+            IReadOnlyCollection<string> features, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<string>>([]);
+
+        public Task InstallFeaturesAsync(
+            IReadOnlyCollection<string> features, string markItDownVersion, IProgress<string>? progress = null,
+            CancellationToken cancellationToken = default) => Task.CompletedTask;
+
         public PythonEnvironmentInfo Info { get; set; } = new();
         public List<(string Version, bool Force)> SetupCalls { get; } = [];
 

@@ -8,6 +8,18 @@ that line here first and copying it across.
 
 ## 0.10.0 - 2026-12-03
 
+- **Private or connected, your choice.** MdPipe is private unless you say otherwise, and now that
+  is enforced: the converter has no network at all, refused at the socket, so not a byte of your
+  documents can leave even by mistake. A new Options window can turn on, one at a time, the things
+  that need a connection: converting web pages and YouTube videos, and reading images and scanned
+  PDFs with Ollama on your own computer, with OpenAI or a service like it, or with Azure. Each one
+  says what leaves your computer and where, the main window always shows what is on, and Private
+  turns it all off in one click. Keys are saved encrypted, for your Windows account only.
+- **Set up with no internet.** Each release now comes with an engine pack, about 95 MB. Put it next
+  to MdPipe.exe and the first launch sets up from it instead of downloading anything.
+- **A smaller first download**, about a third less: the parts of MarkItDown that talk to online
+  services are only downloaded if you turn one of them on. And an option to never look for
+  updates, so MdPipe doesn't connect on its own at all.
 - **Long PDFs are converted in parts.** A book of several hundred pages now goes 100 pages at a
   time and is joined back into a single `.md`, and the list shows how far it has got ("400 of 800
   pages"). A PDF that took more than five minutes used to fail with a timeout; now the limit

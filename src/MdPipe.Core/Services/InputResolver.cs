@@ -25,14 +25,17 @@ public sealed class InputResolver(FormatCatalogProvider formats)
     /// <param name="progress">Receives the running count of matching files, in batches.</param>
     /// <param name="cancellationToken">Stops the walk. What was found so far is still returned, so
     /// cancelling costs the wait and not the work.</param>
+    /// <param name="alsoInclude">Extensions to pick up on top of the engine's own list, such as
+    /// images once something can read them.</param>
     public InputResolution Resolve(
         IEnumerable<string> inputs,
         bool recursive = false,
         bool includeEverything = false,
         IProgress<int>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IEnumerable<string>? alsoInclude = null)
     {
-        var scan = new Scan(BuildFilter(includeEverything), progress, cancellationToken);
+        var scan = new Scan(BuildFilter(includeEverything, alsoInclude), progress, cancellationToken);
 
         var files = new List<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -78,8 +81,10 @@ public sealed class InputResolver(FormatCatalogProvider formats)
     /// The extensions a bulk selector picks up, or null to let MarkItDown decide by content, which is
     /// how a file with a wrong or missing extension gets converted at all.
     /// </summary>
-    private HashSet<string>? BuildFilter(bool includeEverything) =>
-        includeEverything ? null : new HashSet<string>(formats.Get().Extensions, StringComparer.OrdinalIgnoreCase);
+    private HashSet<string>? BuildFilter(bool includeEverything, IEnumerable<string>? alsoInclude) =>
+        includeEverything
+            ? null
+            : new HashSet<string>(formats.Get().Extensions.Concat(alsoInclude ?? []), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>State shared by every walk in one call.</summary>
     private sealed class Scan(HashSet<string>? supported, IProgress<int>? progress, CancellationToken cancellationToken)

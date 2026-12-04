@@ -9,6 +9,7 @@ _ReSharper*/
 
 ## Build output
 publish/
+dist/
 
 ## Test results
 TestResults/

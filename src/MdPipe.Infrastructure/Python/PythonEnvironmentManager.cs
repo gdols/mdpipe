@@ -42,17 +42,30 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
 
     /// <param name="root">The folder MdPipe keeps its environment in. Overridable so tests work
     /// against a throwaway directory instead of the real one under AppData.</param>
+    /// <param name="packFolder">Where to look for an engine pack, the folder MdPipe.exe is in unless
+    /// a test says otherwise.</param>
     public PythonEnvironmentManager(
         ILogger<PythonEnvironmentManager> logger,
         IHttpClientFactory httpClientFactory,
-        string? root = null)
+        string? root = null,
+        string? packFolder = null)
     {
         this.logger = logger;
         this.httpClientFactory = httpClientFactory;
         Root = root ?? DefaultRoot;
+        PackFolder = packFolder ?? AppContext.BaseDirectory;
     }
 
     private string Root { get; }
+    private string PackFolder { get; }
+
+    /// <summary>
+    /// The name of the zip that sets up the engine with no internet: Python with MarkItDown already
+    /// installed, built by the release workflow and published next to MdPipe.exe.
+    /// </summary>
+    public static string PackFileName(string markItDownVersion) => $"MdPipe-engine-{markItDownVersion}.zip";
+
+    private static readonly Lazy<PackageList> Packages = new(LoadPackages);
 
     private string VenvRoot => Path.Combine(Root, "venv");
     private string EmbedRoot => Path.Combine(Root, "python");
@@ -128,6 +141,32 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
             if (File.Exists(EmbedPython) && !await IsHealthyAsync(EmbedPython, cancellationToken)) TryDeleteDir(EmbedRoot);
         }
 
+        if (await TryInstallFromPackAsync(markItDownVersion, progress, cancellationToken))
+        {
+            EnsureWorkerScript();
+            logger.LogInformation("Setup complete, from the engine pack");
+            return;
+        }
+
+        try
+        {
+            await SetupOnlineAsync(markItDownVersion, progress, cancellationToken);
+        }
+        catch (PythonEnvironmentException ex) when (!LooksLikeAVersionClash(ex.Message))
+        {
+            // The one thing that helps on a computer with no internet, said where it is needed.
+            throw new PythonEnvironmentException(
+                ex.Message + "\n\n" +
+                $"No internet on this computer? Download {PackFileName(markItDownVersion)} from the MdPipe " +
+                "release page on another one and put it next to MdPipe.exe. MdPipe sets itself up from it.", ex);
+        }
+
+        EnsureWorkerScript();
+        logger.LogInformation("Setup complete");
+    }
+
+    private async Task SetupOnlineAsync(string markItDownVersion, IProgress<string>? progress, CancellationToken cancellationToken)
+    {
         var target = await EnsureInterpreterAsync(progress, cancellationToken);
 
         try
@@ -151,22 +190,126 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
 
             await InstallMarkItDownAsync(EmbedPython, markItDownVersion, progress, cancellationToken);
         }
-
-        EnsureWorkerScript();
-        logger.LogInformation("Setup complete");
     }
+
+    /// <summary>
+    /// Sets up from the engine pack when there is one for this version next to MdPipe.exe: no
+    /// download at all. The pack is what the release workflow installed and tested, so it is
+    /// checked for that version of MarkItDown and otherwise taken as it is.
+    /// </summary>
+    internal async Task<bool> TryInstallFromPackAsync(
+        string markItDownVersion, IProgress<string>? progress, CancellationToken cancellationToken)
+    {
+        var pack = Path.Combine(PackFolder, PackFileName(markItDownVersion));
+        if (!File.Exists(pack)) return false;
+
+        logger.LogInformation("Setting up from the engine pack {Pack}", pack);
+        progress?.Report("Setting up MarkItDown from the engine pack next to MdPipe.exe, no download needed...");
+
+        var unpacked = Path.Combine(Root, "python.new");
+        TryDeleteDir(unpacked);
+        Directory.CreateDirectory(Root);
+
+        await Task.Run(() => ZipFile.ExtractToDirectory(pack, unpacked, overwriteFiles: true), cancellationToken);
+
+        var dist = Path.Combine(unpacked, "Lib", "site-packages", $"markitdown-{markItDownVersion}.dist-info");
+        if (!File.Exists(Path.Combine(unpacked, "python.exe")) || !Directory.Exists(dist))
+        {
+            TryDeleteDir(unpacked);
+            throw new PythonEnvironmentException(
+                $"{PackFileName(markItDownVersion)} next to MdPipe.exe doesn't contain MarkItDown {markItDownVersion}. " +
+                "Download it again from the release page, or remove it to set up over the internet.");
+        }
+
+        // The pack replaces whatever was there, a venv on a system Python included, which would
+        // otherwise be picked first.
+        TryDeleteDir(VenvRoot);
+        TryDeleteDir(EmbedRoot);
+        Directory.Move(unpacked, EmbedRoot);
+        lock (_healthChecked) _healthChecked.Clear();
+        return true;
+    }
+
+    /// <summary>The groups from packages.json not installed yet, out of the ones asked for.</summary>
+    public async Task<IReadOnlyList<string>> MissingFeaturesAsync(
+        IReadOnlyCollection<string> features, CancellationToken cancellationToken = default)
+    {
+        var python = ReadyPython;
+        if (python is null || features.Count == 0) return [.. features];
+
+        var modules = features.SelectMany(f => Packages.Value.Feature(f).Check).Distinct().ToList();
+        string output;
+        try
+        {
+            output = await RunProcessAsync(
+                python,
+                "-c \"import importlib.util as u, sys; print(','.join(m for m in sys.argv[1:] if u.find_spec(m) is None))\" " +
+                string.Join(' ', modules),
+                cancellationToken, captureOutput: true);
+        }
+        catch (PythonEnvironmentException)
+        {
+            return [.. features];
+        }
+
+        var absent = output.Trim().Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        return [.. features.Where(f => Packages.Value.Feature(f).Check.Any(absent.Contains))];
+    }
+
+    /// <summary>
+    /// Downloads what the given features need, on top of the private install. Only ever called when
+    /// the user turns one of them on.
+    /// </summary>
+    public async Task InstallFeaturesAsync(
+        IReadOnlyCollection<string> features, string markItDownVersion, IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        var python = ReadyPython ?? throw new PythonEnvironmentException("The engine isn't set up yet.");
+        var specs = features.SelectMany(f => Packages.Value.Feature(f).Install)
+            .Select(s => s.Replace("{markitdown}", markItDownVersion)).Distinct().ToList();
+        if (specs.Count == 0) return;
+
+        logger.LogInformation("Installing {Features}: {Specs}", string.Join(", ", features), string.Join(" ", specs));
+        progress?.Report("Downloading what the options you turned on need...");
+        await RunProcessAsync(
+            python,
+            "-m pip install " + string.Join(' ', specs.Select(s => $"\"{s}\"")) + " --disable-pip-version-check",
+            cancellationToken);
+    }
+
+    internal sealed record FeaturePackages(IReadOnlyList<string> Check, IReadOnlyList<string> Install);
+
+    internal sealed record PackageList(IReadOnlyList<string> Base, IReadOnlyDictionary<string, FeaturePackages> Features)
+    {
+        public FeaturePackages Feature(string name) =>
+            Features.TryGetValue(name, out var feature) ? feature
+                : throw new PythonEnvironmentException($"packages.json has no feature called '{name}'.");
+    }
+
+    internal static PackageList LoadPackages()
+    {
+        using var stream = typeof(PythonEnvironmentManager).Assembly.GetManifestResourceStream(PackagesResourceName)
+            ?? throw new PythonEnvironmentException($"Embedded resource '{PackagesResourceName}' is missing from the build.");
+        return JsonSerializer.Deserialize<PackageList>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new PythonEnvironmentException("packages.json is empty.");
+    }
+
+    private const string PackagesResourceName = "MdPipe.Infrastructure.Resources.packages.json";
 
     private async Task InstallMarkItDownAsync(
         string python, string version, IProgress<string>? progress, CancellationToken cancellationToken)
     {
-        logger.LogInformation("Installing markitdown[all]=={Version} into {Exe}", version, python);
+        // Only the formats that convert on this computer. The parts of MarkItDown that talk to online
+        // services come later, if the user turns them on in Options.
+        var specs = Packages.Value.Base.Select(s => s.Replace("{markitdown}", version)).ToList();
+        logger.LogInformation("Installing {Specs} into {Exe}", string.Join(" ", specs), python);
         progress?.Report($"Downloading MarkItDown {version} and its converters (the biggest part)...");
 
         try
         {
             // pip's output is kept so proxy, firewall and SSL failures reach the user.
             await RunProcessAsync(
-                python, $"-m pip install \"markitdown[all]=={version}\" --disable-pip-version-check",
+                python, "-m pip install " + string.Join(' ', specs.Select(s => $"\"{s}\"")) + " --disable-pip-version-check",
                 cancellationToken);
         }
         catch (PythonEnvironmentException ex) when (LooksLikeAVersionClash(ex.Message))
@@ -400,7 +543,7 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
     }
 
     // pip does not inherit Windows proxy settings, so child processes receive the detected proxy explicitly.
-    private static readonly (string? Http, string? Https) SystemProxy = DetectSystemProxy();
+    internal static readonly (string? Http, string? Https) SystemProxy = DetectSystemProxy();
 
     private static (string?, string?) DetectSystemProxy()
     {

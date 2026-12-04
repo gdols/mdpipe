@@ -22,8 +22,12 @@ public sealed class FileItemViewModel(string sourcePath) : ObservableObject
     private ConversionProgress? _pages;
 
     public string SourcePath { get; } = sourcePath;
-    public string FileName => Path.GetFileName(SourcePath);
-    public string Folder => Path.GetDirectoryName(SourcePath) ?? string.Empty;
+
+    /// <summary>A web address rather than a file, added with Options' web pages turned on.</summary>
+    public bool IsWeb { get; } = WorkerOptions.IsWebAddress(sourcePath);
+
+    public string FileName => IsWeb ? new Uri(SourcePath).Host + new Uri(SourcePath).AbsolutePath.TrimEnd('/') : Path.GetFileName(SourcePath);
+    public string Folder => IsWeb ? SourcePath : Path.GetDirectoryName(SourcePath) ?? string.Empty;
 
     public FileStatus Status
     {

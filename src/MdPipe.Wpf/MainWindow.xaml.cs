@@ -81,6 +81,22 @@ public partial class MainWindow : Window
         ViewModel?.MarkNewsSeen();
     }
 
+    private async void OptionsLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } viewModel) return;
+
+        var options = viewModel.CreateOptions();
+        if (new OptionsWindow(options) { Owner = this }.ShowDialog() == true)
+            await viewModel.SaveOptionsAsync(options);
+    }
+
+    private void WebAddress_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || ViewModel is not { } viewModel) return;
+        e.Handled = true;
+        if (viewModel.AddWebAddressCommand.CanExecute(null)) viewModel.AddWebAddressCommand.Execute(null);
+    }
+
     private void HelpButton_Click(object sender, RoutedEventArgs e)
     {
         new AboutWindow { Owner = this }.ShowDialog();

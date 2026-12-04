@@ -44,6 +44,9 @@ public partial class App : Application
                 services.AddMdPipeInfrastructure(ManifestUrl);
                 services.AddSingleton<IDialogService, DialogService>();
                 services.AddSingleton(UserSettings.Load());
+                // Replaces the private default the infrastructure registers: the converter asks this
+                // what the user turned on in Options each time it starts a worker.
+                services.AddSingleton<IWorkerOptionsSource>(sp => new SettingsWorkerOptions(sp.GetRequiredService<UserSettings>()));
                 services.AddSingleton(sp => new MainViewModel(
                     sp.GetRequiredService<SetupOrchestrator>(),
                     sp.GetRequiredService<IMarkItDownConverter>(),

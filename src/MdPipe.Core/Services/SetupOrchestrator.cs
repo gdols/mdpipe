@@ -22,6 +22,12 @@ public sealed class SetupOrchestrator(
     VersionGateService versionGate,
     ILogger<SetupOrchestrator> logger)
 {
+    /// <summary>
+    /// Off when the user would rather MdPipe never connected on its own. The engine version comes
+    /// from the executable either way, so nothing else depends on the network.
+    /// </summary>
+    public bool LookForUpdates { get; set; } = true;
+
     public async Task<SetupResult> RunAsync(
         bool forceReinstall = false,
         IProgress<string>? progress = null,
@@ -81,6 +87,8 @@ public sealed class SetupOrchestrator(
     /// </summary>
     public async Task<AppRelease?> LatestReleaseAsync(CancellationToken cancellationToken = default)
     {
+        if (!LookForUpdates) return null;
+
         try
         {
             return (await remoteManifest.GetManifestAsync(cancellationToken)).App;

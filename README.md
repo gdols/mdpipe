@@ -56,20 +56,47 @@ is not about to start.
 ## Works without internet
 
 Once the first launch has set things up, MdPipe converts with the network cable
-pulled out. MarkItDown's converters run on your own computer, and the few parts
-of it that would send something to an online service (audio transcription, image
-descriptions, Azure) are never used.
+pulled out. It is private unless you say otherwise, and that is enforced, not
+just promised: the converter runs with every connection refused at the socket,
+so nothing can leave your computer, not even by mistake. The parts of MarkItDown
+that talk to online services aren't even installed.
 
-That is checked, not just promised. The engine tests run MdPipe's converter with
-every network call blocked, over PDF, Word, Excel, PowerPoint, CSV, HTML, ZIP and
-more, and fail if it tries to connect even once. They run on every change.
+The engine tests check it on every change: they run MdPipe's converter over PDF,
+Word, Excel, PowerPoint, CSV, HTML, ZIP and more with the network blocked, and
+fail if it tries to connect even once.
 
 A connection is needed for three things, and nothing else:
 
-- the first launch, to download Python and MarkItDown (about 130 MB);
+- the first launch, to download Python and MarkItDown (about 90 MB);
 - a quick check at start-up for a newer MdPipe, skipped without a word when you
-  are offline;
+  are offline, and switched off for good with one tick in Options;
 - an update, when you accept one.
+
+**No internet at all?** Each release comes with `MdPipe-engine-<version>.zip`,
+about 95 MB. Download it on another computer, put it next to `MdPipe.exe`, and the
+first launch sets up from it without downloading anything.
+
+## Private or connected, your choice
+
+Some things can't be done without a connection, so the Options window can turn
+them on, one at a time. Each one says what leaves your computer and where, the
+main window always shows what is on, and choosing *Private* turns everything off
+in one click.
+
+<p align="center">
+  <img src="assets/screenshots/app-options.png" alt="The Options window, with Private and Connected, web pages, and reading images with Ollama, OpenAI or Azure" width="440">
+</p>
+
+| Option | What leaves your computer |
+|---|---|
+| Convert web pages and YouTube videos | Nothing of yours: MdPipe downloads the page you paste |
+| Read images and scanned PDFs with Ollama | Nothing: Ollama runs on your own computer |
+| Read images and scanned PDFs with OpenAI or a compatible service | The images, sent to that service with your key |
+| Read documents with Azure Document Intelligence | The whole document, sent to your Azure |
+
+What an option needs is downloaded when you turn it on, not before. API keys are
+saved encrypted for your Windows account. Audio is not offered: MarkItDown would
+send it to a free Google service meant for testing.
 
 ## What it can convert
 
@@ -95,10 +122,11 @@ A few details worth knowing:
   what gets picked up when you drop a whole folder. If you have files with a wrong or missing
   extension, tick *Try every file* (or pass `--all-files`) and the engine will decide by what
   is inside them.
-- **Images and audio are left out.** MarkItDown has no text recognition (OCR), so an image or
-  a scanned PDF comes out empty, and MdPipe says so instead of writing an empty file. Audio it
-  would transcribe by uploading it to Google, so MdPipe skips it: your files stay on your
-  computer.
+- **Images and audio are left out, unless you say otherwise.** MarkItDown has no text
+  recognition (OCR) of its own, so an image or a scanned PDF comes out empty, and MdPipe says so
+  instead of writing an empty file. Turn on *Read images* in Options and they are read, with
+  Ollama on your own computer or a service of your choice. Audio MarkItDown would transcribe by
+  uploading it to Google, so MdPipe skips it.
 - **CSV files from Excel in Spanish work**, semicolons and all, and numbers from spreadsheets
   keep every digit instead of turning into `1.234568e+06`.
 - **Nothing is overwritten without asking.** If a `.md` with the same name is already there,
@@ -203,17 +231,19 @@ dotnet publish src/MdPipe.Wpf -c Release -r win-x64 --self-contained -p:PublishS
 ## Limitations
 
 - Official releases currently target Windows x64 only.
-- The first launch needs internet access to download Python and MarkItDown.
+- The first launch needs internet access to download Python and MarkItDown, or the engine pack
+  from the release page next to the executable.
 - The executable is not code-signed, so new releases can trigger SmartScreen.
 - Conversion quality depends on the source format and MarkItDown.
 
 ## Privacy
 
 MdPipe has no telemetry and no accounts. Your documents are converted on your
-own computer and never leave it. The log in `%APPDATA%\mdpipe` stays there too,
-unless you decide to send it to me.
+own computer and never leave it, unless you turn on one of the connected options
+described above, each of which says what it sends and where. The log in
+`%APPDATA%\mdpipe` stays there too, unless you decide to send it to me.
 
-It only goes online to download things:
+Apart from those options, it only goes online to download things:
 
 - Each time the app or the CLI starts, it fetches a small file from this
   repository on GitHub to see whether there is a newer MdPipe.
@@ -231,8 +261,8 @@ apply: [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-g
 ## License
 
 MdPipe is available under the MIT license. It is an independent project and is
-not affiliated with Microsoft. MarkItDown is fetched from PyPI at runtime and
-is not redistributed; see [NOTICE.md](NOTICE.md).
+not affiliated with Microsoft. MarkItDown is fetched from PyPI at runtime, or
+installed from the optional engine pack; see [NOTICE.md](NOTICE.md).
 
 Bug reports and small pull requests are welcome. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

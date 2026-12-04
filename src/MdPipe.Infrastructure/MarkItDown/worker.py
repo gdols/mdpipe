@@ -14,6 +14,11 @@ A long PDF is converted in pieces, and before each one the worker says how far i
 
 JSON because converted Markdown can contain anything, newlines and quotes included.
 
+What it may do comes from the environment, set by MdPipe from its Options. With nothing set, the
+default, it is private: no network at all, refused at the socket. MDPIPE_NETWORK=local lets it
+reach this computer only (Ollama), =any lets it out. MDPIPE_WEB=1 converts web addresses, and
+MDPIPE_IMAGES=ollama|openai|azure reads images and scanned pages with that service.
+
 Run with --formats it does a different job: it reports what the installed MarkItDown can read, so
 MdPipe never has to keep a hand-written copy of somebody else's capabilities.
 
@@ -24,6 +29,7 @@ Only a hard crash ends the loop, and MdPipe restarts the worker when it sees the
 import csv
 import io
 import json
+import os
 import sys
 from decimal import Decimal
 
@@ -42,6 +48,103 @@ LEFT_OUT = {"AudioConverter", "ImageConverter"}
 # Pages per piece when a long PDF is converted in parts. On a dense book that is about half a
 # minute each, so MdPipe can show progress and its timeout counts per piece, not per book.
 PDF_PIECE_PAGES = 100
+
+# Skipped by extension, before MarkItDown sees them: the private install leaves out the audio
+# libraries, and without them MarkItDown would fail with a missing-dependency error instead.
+AUDIO = {".wav", ".mp3", ".m4a", ".mp4", ".flac", ".ogg", ".opus", ".aac", ".wma"}
+
+LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+
+OCR_PROMPT = (
+    "Extract all the text in this image exactly as written, in its original language, keeping "
+    "headings, lists and tables as Markdown. Reply with the text only. If there is no text, "
+    "describe the image in one short sentence."
+)
+
+
+def setting(name):
+    return os.environ.get("MDPIPE_" + name, "")
+
+
+def guard_network(scope):
+    """Private mode is enforced here, not only by leaving features off: every connection is refused
+    at the socket, so neither a bug of ours nor a MarkItDown converter can send a file anywhere.
+    "local" lets through connections to this computer, for Ollama. MdPipe's own downloads, the
+    setup and the updates, happen in the app and not in this process."""
+    if scope == "any":
+        return
+
+    def refuse(event, args):
+        if event == "socket.connect":
+            address = args[1]
+            host = address[0] if isinstance(address, tuple) and address else address
+        elif event in ("socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyname_ex"):
+            host = args[0] if args else None
+        else:
+            return
+        if isinstance(host, bytes):
+            host = host.decode(errors="replace")
+        if scope == "local" and (host in LOOPBACK or str(host).startswith("127.")):
+            return
+        raise OSError(f"MdPipe blocked a connection to {host}: this conversion runs without network.")
+
+    sys.addaudithook(refuse)
+    if scope == "local":
+        # A proxy would sit between us and Ollama, and the proxy isn't on this computer.
+        os.environ["NO_PROXY"] = "localhost,127.0.0.1,::1"
+
+
+def connected_features():
+    """What the user turned on in Options, as MarkItDown arguments. Empty in private mode.
+
+    Each part is optional: one that can't be loaded (its packages missing, say) is left out and
+    reported on stderr, so the rest of the documents still convert.
+    """
+    kwargs = {}
+    images = setting("IMAGES")
+    try:
+        if images in ("ollama", "openai"):
+            from openai import OpenAI
+            client = OpenAI(base_url=setting("LLM_URL") or None, api_key=setting("LLM_KEY") or "not-needed",
+                            timeout=600, max_retries=0)
+            kwargs.update(enable_plugins=True, llm_client=client, llm_model=setting("LLM_MODEL"),
+                          llm_prompt=OCR_PROMPT)
+        elif images == "azure":
+            from azure.core.credentials import AzureKeyCredential
+            kwargs.update(docintel_endpoint=setting("AZURE_ENDPOINT"),
+                          docintel_credential=AzureKeyCredential(setting("AZURE_KEY")))
+    except Exception as exc:  # noqa: BLE001
+        sys.stderr.write(f"Reading images is unavailable: {exc}\n")
+
+    if setting("WEB") == "1":
+        import requests
+        session = requests.Session()
+        # Wikipedia, among others, turns away the default python-requests agent.
+        session.headers["User-Agent"] = "MdPipe (https://github.com/gdols/MdPipe)"
+        kwargs["requests_session"] = session
+    return kwargs
+
+
+def is_web(line):
+    return line.lower().startswith(("http://", "https://"))
+
+
+def service_trouble(exc):
+    """MdPipe's wording for a service in Options that didn't answer, or None if it wasn't that."""
+    text = f"{type(exc).__name__} {exc}"
+    images = setting("IMAGES")
+    if images not in ("ollama", "openai", "azure"):
+        return None
+    if "APIConnectionError" in text or "Connection error" in text or "ConnectError" in text:
+        where = setting("LLM_URL") if images != "azure" else setting("AZURE_ENDPOINT")
+        if images == "ollama":
+            return f"Couldn't reach Ollama at {where}. Is it running?"
+        return f"Couldn't reach {where}. Check the address in Options and your connection."
+    if "AuthenticationError" in text or "401" in text or "Unauthorized" in text:
+        return "The key in Options was turned down by the service."
+    if "NotFoundError" in text and images != "azure":
+        return f"The service doesn't have the model \"{setting('LLM_MODEL')}\". Check the name in Options."
+    return None
 
 
 class AudioNotTranscribed(Exception):
@@ -139,8 +242,6 @@ def legacy_charset(path):
     José Muńoz. A file that isn't UTF-8 was most likely written on this computer, so when this
     Windows' code page is one of the candidates, that is the one used.
     """
-    import os
-
     if os.path.splitext(path)[1].lower() not in GUESSED_TEXT:
         return None
     with open(path, "rb") as f:
@@ -333,6 +434,9 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
+    # Before anything else is imported, so nothing gets a connection out ahead of it.
+    guard_network(setting("NETWORK") or "none")
+
     try:
         from markitdown import MarkItDown
     except Exception as exc:  # noqa: BLE001 - anything here means the environment is unusable
@@ -345,7 +449,7 @@ def main():
     switch_off_transcription()
     read_csv_with_any_delimiter()
     write_numbers_in_full()
-    converter = MarkItDown(**limits())
+    converter = MarkItDown(**limits(), **connected_features())
     too_big = limit_errors()
 
     for line in sys.stdin:
@@ -353,8 +457,18 @@ def main():
         if not path:
             continue
 
+        if not is_web(path) and os.path.splitext(path)[1].lower() in AUDIO:
+            emit({"path": path, "ok": False, "error": NO_TRANSCRIPTION, "final": True, "skipped": True})
+            continue
+
+        if is_web(path) and setting("WEB") != "1":
+            emit({"path": path, "ok": False, "final": True,
+                  "error": "Converting web pages is off. You can turn it on in Options."})
+            continue
+
         try:
-            emit({"path": path, "ok": True, "markdown": convert(converter, path)})
+            markdown = converter.convert_uri(path).text_content if is_web(path) else convert(converter, path)
+            emit({"path": path, "ok": True, "markdown": markdown})
         except too_big as exc:
             emit({"path": path, "ok": False, "final": True,
                   "error": f"This file is too large for MarkItDown to convert: {one_line(exc)}."})
@@ -364,6 +478,8 @@ def main():
             # and "skipped" that it was left out on purpose.
             if "AudioNotTranscribed" in str(exc):
                 emit({"path": path, "ok": False, "error": NO_TRANSCRIPTION, "final": True, "skipped": True})
+            elif (message := service_trouble(exc)) is not None:
+                emit({"path": path, "ok": False, "error": message, "final": True})
             else:
                 emit({"path": path, "ok": False, "error": one_line(exc)})
 

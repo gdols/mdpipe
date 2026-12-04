@@ -383,6 +383,132 @@ public sealed class MainViewModelTests : IDisposable
         vm.Files.Select(f => Path.GetFileName(f.SourcePath)).Should().BeEquivalentTo(["report.pdf"]);
     }
 
+    private string SettingsPath => Path.Combine(_dir, "settings.json");
+
+    [Fact]
+    public void ANewInstall_SaysPrivate_AndOffersNoWebAddress()
+    {
+        var vm = BuildSut();
+
+        vm.IsConnected.Should().BeFalse();
+        vm.ModeText.Should().Be("Private");
+        vm.ShowWebAddress.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SavingOptions_SaysWhatIsConnected_AndDownloadsWhatItNeeds()
+    {
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        var options = vm.CreateOptions();
+        options.Connected = true;
+        options.Web = true;
+        options.ReadImages = true;   // Ollama is the first choice
+
+        await vm.SaveOptionsAsync(options);
+
+        vm.IsConnected.Should().BeTrue();
+        vm.ModeText.Should().Be("Connected: web pages, images with Ollama");
+        vm.ShowWebAddress.Should().BeTrue();
+        _environment.InstallCalls.Should().ContainSingle().Which.Should().BeEquivalentTo(["web", "images-llm"]);
+        UserSettings.Load(SettingsPath).Connected.Should().BeTrue("it is remembered");
+    }
+
+    [Fact]
+    public async Task SavingTheSameOptionsAgain_DoesntDownloadAgain()
+    {
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        var options = vm.CreateOptions();
+        options.Connected = true;
+        options.Web = true;
+        await vm.SaveOptionsAsync(options);
+
+        await vm.SaveOptionsAsync(vm.CreateOptions());
+
+        _environment.InstallCalls.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task ADownloadThatFails_KeepsTheOptionsAndSaysSo()
+    {
+        _environment.ThrowOnInstall = new MdPipe.Core.Exceptions.PythonEnvironmentException("no network");
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        var options = vm.CreateOptions();
+        options.Connected = true;
+        options.Web = true;
+
+        await vm.SaveOptionsAsync(options);
+
+        _dialogs.Messages.Should().ContainSingle();
+        UserSettings.Load(SettingsPath).Web.Should().BeTrue("saving again retries the download");
+        vm.IsBusy.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GoingBackToPrivate_TurnsItAllOffInOneGo()
+    {
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        var options = vm.CreateOptions();
+        options.Connected = true;
+        options.Web = true;
+        await vm.SaveOptionsAsync(options);
+
+        var back = vm.CreateOptions();
+        back.IsPrivate = true;
+        await vm.SaveOptionsAsync(back);
+
+        vm.ModeText.Should().Be("Private");
+        vm.ShowWebAddress.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task AWebAddress_IsCheckedAndAdded_AndItsMarkdownIsNamedAfterThePage()
+    {
+        var output = Path.Combine(_dir, "out");
+        Directory.CreateDirectory(output);
+        _dialogs.FolderToReturn = output;
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+        vm.ChooseOutputFolderCommand.Execute(null);
+        var options = vm.CreateOptions();
+        options.Connected = true;
+        options.Web = true;
+        await vm.SaveOptionsAsync(options);
+
+        vm.WebAddress = "es.wikipedia.org/wiki/Markdown";
+        vm.AddWebAddressCommand.Execute(null);
+        vm.WebAddressError.Should().NotBeNull("an address needs http:// or https://");
+        vm.Files.Should().BeEmpty();
+
+        vm.WebAddress = "https://es.wikipedia.org/wiki/Markdown";
+        vm.AddWebAddressCommand.Execute(null);
+        vm.Files.Should().ContainSingle().Which.IsWeb.Should().BeTrue();
+        vm.WebAddress.Should().BeEmpty();
+
+        await ConvertAndWait(vm);
+
+        var request = _converter.Requests.Should().ContainSingle().Subject;
+        request.SourcePath.Should().Be("https://es.wikipedia.org/wiki/Markdown");
+        request.OutputPath.Should().Be(Path.Combine(output, "es.wikipedia.org-wiki-Markdown.md"));
+    }
+
+    [Fact]
+    public async Task WithUpdateChecksOff_StartUpDoesntLookForANewerMdPipe()
+    {
+        var settings = UserSettings.Load(SettingsPath);
+        settings.CheckForUpdates = false;
+        settings.Save();
+        _manifest.App = new AppRelease("9.9.9", "https://example.invalid/r");
+
+        var vm = BuildSut();
+        await vm.InitializeAsync();
+
+        vm.UpdateNotice.HasNotice.Should().BeFalse();
+    }
+
     [Fact]
     public async Task SwitchingLanguage_RewritesTheStatusAndIsRemembered()
     {
@@ -472,6 +598,7 @@ public sealed class MainViewModelTests : IDisposable
     {
         public HashSet<string> FailFor { get; } = new(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> SkipFor { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public List<ConversionRequest> Requests { get; } = [];
         public string? PauseBefore { get; set; }
         public bool Paused { get; private set; }
 
@@ -488,6 +615,7 @@ public sealed class MainViewModelTests : IDisposable
             foreach (var request in requests)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                Requests.Add(request);
 
                 var name = Path.GetFileName(request.SourcePath);
                 if (name.Equals(PauseBefore, StringComparison.OrdinalIgnoreCase))
@@ -550,6 +678,25 @@ public sealed class MainViewModelTests : IDisposable
     private sealed class FakeEnvironment : IPythonEnvironmentManager
     {
         public Exception? ThrowOnSetup { get; set; }
+
+        /// <summary>Features whose packages are "installed", and every install asked for.</summary>
+        public HashSet<string> Installed { get; } = [];
+        public List<string[]> InstallCalls { get; } = [];
+        public Exception? ThrowOnInstall { get; set; }
+
+        public Task<IReadOnlyList<string>> MissingFeaturesAsync(
+            IReadOnlyCollection<string> features, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<string>>([.. features.Where(f => !Installed.Contains(f))]);
+
+        public Task InstallFeaturesAsync(
+            IReadOnlyCollection<string> features, string markItDownVersion, IProgress<string>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            InstallCalls.Add([.. features]);
+            if (ThrowOnInstall is not null) return Task.FromException(ThrowOnInstall);
+            Installed.UnionWith(features);
+            return Task.CompletedTask;
+        }
 
         /// <summary>Holds the environment check open so a test can act while the app is busy.</summary>
         public TaskCompletionSource? Gate { get; set; }

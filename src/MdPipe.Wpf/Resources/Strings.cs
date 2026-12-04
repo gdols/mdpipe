@@ -307,4 +307,142 @@ public static class Strings
 
     /// <summary>MMMM d, yyyy (a date format, not text)</summary>
     public static string ReleaseDateFormat => Get("ReleaseDateFormat");
+
+    /// <summary>Options</summary>
+    public static string Options => Get("Options");
+
+    /// <summary>Private</summary>
+    public static string ModePrivate => Get("ModePrivate");
+
+    /// <summary>Connected: {0}</summary>
+    public static string ModeConnected => Get("ModeConnected");
+
+    /// <summary>Nothing leaves your computer: the converter has no network.</summary>
+    public static string ModePrivateTip => Get("ModePrivateTip");
+
+    /// <summary>Some options use the internet. Choose Private in Options to turn them all off.</summary>
+    public static string ModeConnectedTip => Get("ModeConnectedTip");
+
+    /// <summary>web pages</summary>
+    public static string FeatureWeb => Get("FeatureWeb");
+
+    /// <summary>images with Ollama</summary>
+    public static string FeatureOllama => Get("FeatureOllama");
+
+    /// <summary>images with OpenAI</summary>
+    public static string FeatureOpenAi => Get("FeatureOpenAi");
+
+    /// <summary>documents with Azure</summary>
+    public static string FeatureAzure => Get("FeatureAzure");
+
+    /// <summary>Paste a web address</summary>
+    public static string WebAddressHint => Get("WebAddressHint");
+
+    /// <summary>Add</summary>
+    public static string AddWebAddress => Get("AddWebAddress");
+
+    /// <summary>That isn't a web address. It has to start with http:// or https://.</summary>
+    public static string NotAWebAddress => Get("NotAWebAddress");
+
+    /// <summary>MdPipe options</summary>
+    public static string OptionsTitle => Get("OptionsTitle");
+
+    /// <summary>Nothing leaves your computer. The converter has no network at all.</summary>
+    public static string ModePrivateText => Get("ModePrivateText");
+
+    /// <summary>Turn on only what you want. Each option says what leaves your computer and where it goes.</summary>
+    public static string ModeConnectedText => Get("ModeConnectedText");
+
+    /// <summary>Convert web pages and YouTube videos</summary>
+    public static string OptWeb => Get("OptWeb");
+
+    /// <summary>Paste an address in the main window and MdPipe downloads the page.</summary>
+    public static string OptWebDetail => Get("OptWebDetail");
+
+    /// <summary>Doesn't upload your files</summary>
+    public static string TagNoUpload => Get("TagNoUpload");
+
+    /// <summary>Free</summary>
+    public static string TagFree => Get("TagFree");
+
+    /// <summary>Read images and scanned PDFs</summary>
+    public static string OptImages => Get("OptImages");
+
+    /// <summary>A vision model reads the text in pictures, photos of documents and scans.</summary>
+    public static string OptImagesDetail => Get("OptImagesDetail");
+
+    /// <summary>On this computer, with Ollama</summary>
+    public static string ProviderOllama => Get("ProviderOllama");
+
+    /// <summary>Needs Ollama running and a vision model, such as qwen2.5vl.</summary>
+    public static string ProviderOllamaDetail => Get("ProviderOllamaDetail");
+
+    /// <summary>Stays on your computer</summary>
+    public static string TagStaysHere => Get("TagStaysHere");
+
+    /// <summary>OpenAI, or a service with the same API</summary>
+    public static string ProviderOpenAi => Get("ProviderOpenAi");
+
+    /// <summary>Uploads the images to that service</summary>
+    public static string TagUploadsImages => Get("TagUploadsImages");
+
+    /// <summary>May cost money</summary>
+    public static string TagMayCost => Get("TagMayCost");
+
+    /// <summary>Azure Document Intelligence</summary>
+    public static string ProviderAzure => Get("ProviderAzure");
+
+    /// <summary>Uploads whole documents to your Azure</summary>
+    public static string TagUploadsDocuments => Get("TagUploadsDocuments");
+
+    /// <summary>Address</summary>
+    public static string FieldAddress => Get("FieldAddress");
+
+    /// <summary>Model</summary>
+    public static string FieldModel => Get("FieldModel");
+
+    /// <summary>Key</summary>
+    public static string FieldKey => Get("FieldKey");
+
+    /// <summary>Saved. Leave it empty to keep it.</summary>
+    public static string KeySaved => Get("KeySaved");
+
+    /// <summary>Keys are saved encrypted, for your Windows account only.</summary>
+    public static string KeyStoredNote => Get("KeyStoredNote");
+
+    /// <summary>Look for new versions at start-up</summary>
+    public static string OptUpdates => Get("OptUpdates");
+
+    /// <summary>Downloads a small file from GitHub. Untick it and MdPipe never connects on its own.</summary>
+    public static string OptUpdatesDetail => Get("OptUpdatesDetail");
+
+    /// <summary>Save</summary>
+    public static string Save => Get("Save");
+
+    /// <summary>Write the name of the Ollama model.</summary>
+    public static string NeedsOllamaModel => Get("NeedsOllamaModel");
+
+    /// <summary>Write the key and the model, or choose another way of reading images.</summary>
+    public static string NeedsOpenAiKey => Get("NeedsOpenAiKey");
+
+    /// <summary>Write the address and the key of your Azure resource.</summary>
+    public static string NeedsAzure => Get("NeedsAzure");
+
+    /// <summary>The address has to start with http:// or https://.</summary>
+    public static string NeedsAddress => Get("NeedsAddress");
+
+    /// <summary>Downloading what the options need…</summary>
+    public static string InstallingFeatures => Get("InstallingFeatures");
+
+    /// <summary>Options saved</summary>
+    public static string OptionsSaved => Get("OptionsSaved");
+
+    /// <summary>Couldn't download what the options need</summary>
+    public static string FeaturesFailedTitle => Get("FeaturesFailedTitle");
+
+    /// <summary>The options are saved, but what they need couldn't be downloaded. Check your connection an</summary>
+    public static string FeaturesFailedBody => Get("FeaturesFailedBody");
+
+    /// <summary>Connected</summary>
+    public static string ModeConnectedLabel => Get("ModeConnectedLabel");
 }

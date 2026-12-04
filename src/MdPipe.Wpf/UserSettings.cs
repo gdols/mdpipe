@@ -1,11 +1,19 @@
 ﻿using System.IO;
 using System.Text.Json;
+using MdPipe.Core.Interfaces;
+using MdPipe.Core.Models;
 
 namespace MdPipe.Wpf;
 
+/// <summary>What the converter may do, read from the settings each time a batch starts.</summary>
+public sealed class SettingsWorkerOptions(UserSettings settings) : IWorkerOptionsSource
+{
+    public WorkerOptions Current => settings.ToWorkerOptions();
+}
+
 /// <summary>
-/// Tiny on-disk preferences (the output folder and what has been seen of What's new), kept with
-/// the rest of MdPipe's data.
+/// Small on-disk preferences (the output folder, the language, What's new and the Options), kept
+/// with the rest of MdPipe's data.
 /// Loading and saving never throw; losing a preference is not worth a crash.
 /// </summary>
 public sealed class UserSettings
@@ -17,6 +25,53 @@ public sealed class UserSettings
 
     /// <summary>The version whose What's new has been opened.</summary>
     public string? NewsSeenFor { get; set; }
+
+    // --- Options: private unless the user says otherwise ----------------------------------------
+
+    /// <summary>Off means private, whatever the options below say: one switch turns them all off.</summary>
+    public bool Connected { get; set; }
+
+    public bool Web { get; set; }
+
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
+    public ImageReader Images { get; set; }
+
+    public string OllamaUrl { get; set; } = "http://localhost:11434";
+    public string OllamaModel { get; set; } = "qwen2.5vl";
+    public string OpenAiUrl { get; set; } = "https://api.openai.com/v1";
+    public string OpenAiModel { get; set; } = "gpt-4o-mini";
+    public string AzureEndpoint { get; set; } = "";
+
+    /// <summary>Encrypted with <see cref="Secrets"/>, never in the clear.</summary>
+    public string? OpenAiKey { get; set; }
+
+    /// <summary>Encrypted with <see cref="Secrets"/>, never in the clear.</summary>
+    public string? AzureKey { get; set; }
+
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>What the conversion worker may do, from all of the above.</summary>
+    public WorkerOptions ToWorkerOptions()
+    {
+        if (!Connected) return WorkerOptions.Private;
+
+        return Images switch
+        {
+            ImageReader.Ollama => new WorkerOptions
+            {
+                Web = Web, Images = Images, LlmUrl = OllamaUrl.TrimEnd('/') + "/v1", LlmModel = OllamaModel, LlmKey = "ollama"
+            },
+            ImageReader.OpenAi => new WorkerOptions
+            {
+                Web = Web, Images = Images, LlmUrl = OpenAiUrl, LlmModel = OpenAiModel, LlmKey = Secrets.Reveal(OpenAiKey)
+            },
+            ImageReader.Azure => new WorkerOptions
+            {
+                Web = Web, Images = Images, AzureEndpoint = AzureEndpoint, AzureKey = Secrets.Reveal(AzureKey)
+            },
+            _ => new WorkerOptions { Web = Web }
+        };
+    }
 
     private static string DefaultPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "mdpipe", "settings.json");

@@ -48,6 +48,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
                         <Ellipse Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -65,7 +66,34 @@
                         <TextBlock Text="{Binding StatusMessage}" FontSize="14" TextWrapping="Wrap"
                                    Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
                     </StackPanel>
-                    <Button Grid.Column="1" Content="{res:Str Reinstall}" Style="{StaticResource GhostButton}"
+                    <!-- Private, or what is connected: always in sight, never in silence. -->
+                    <Border Grid.Column="1" CornerRadius="6" Padding="10,3" Margin="12,0,0,0"
+                            VerticalAlignment="Center" ToolTip="{Binding ModeTip}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#DCFCE7" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                        <Setter Property="Background" Value="#FEF3C7" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontSize="12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#166534" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                            <Setter Property="Foreground" Value="#92400E" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                            <Run Text="{Binding ModeText, Mode=OneWay}" />
+                        </TextBlock>
+                    </Border>
+                    <Button Grid.Column="2" Content="{res:Str Reinstall}" Style="{StaticResource GhostButton}"
                             Command="{Binding ReinstallCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
                             Visibility="{Binding ShowReinstall, Converter={StaticResource BoolToVis}}" />
                 </Grid>
@@ -95,6 +123,46 @@
                                 FontSize="12" Foreground="{StaticResource TextMuted}" />
                     </Grid>
                 </Border>
+
+                <!-- Only with web pages turned on in Options. -->
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding ShowWebAddress, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="WebAddressBox" Text="{Binding WebAddress, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="13" Padding="8,6" VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="{res:Str WebAddressHint}" KeyDown="WebAddress_KeyDown" />
+                        <TextBlock Text="{res:Str WebAddressHint}" IsHitTestVisible="False" Margin="11,0,0,0"
+                                   VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextMuted}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=WebAddressBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Grid.Column="1" Content="{res:Str AddWebAddress}" Style="{StaticResource GhostButton}"
+                                Command="{Binding AddWebAddressCommand}" Margin="10,0,0,0" Padding="14,6" />
+                    </Grid>
+                    <TextBlock Text="{Binding WebAddressError}" Foreground="{StaticResource Danger}" FontSize="12.5"
+                               TextWrapping="Wrap" Margin="2,6,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding WebAddressError}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -245,6 +313,12 @@
             <Ellipse Width="6" Height="6" Fill="{StaticResource Accent}" Margin="3,0,0,7"
                      VerticalAlignment="Center"
                      Visibility="{Binding HasUnseenNews, Converter={StaticResource BoolToVis}}" />
+            <TextBlock Text="·" FontSize="12" Margin="10,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource TextMuted}" />
+            <TextBlock FontSize="12" VerticalAlignment="Center">
+                <Hyperlink Click="OptionsLink_Click" Foreground="{StaticResource Accent}"
+                           TextDecorations="None"><Run Text="{res:Str Options}" /></Hyperlink>
+            </TextBlock>
             <TextBlock Text="·" FontSize="12" Margin="10,0" VerticalAlignment="Center"
                        Foreground="{StaticResource TextMuted}" />
             <TextBlock FontSize="12" VerticalAlignment="Center">

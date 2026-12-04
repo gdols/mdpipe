@@ -6,9 +6,9 @@ MdPipe is a wrapper around **[Microsoft MarkItDown](https://github.com/microsoft
 which performs the actual document-to-Markdown conversion.
 
 - **License:** MIT License, © Microsoft Corporation
-- **How MdPipe uses it:** MarkItDown is **not redistributed** with MdPipe. It is
-  downloaded from [PyPI](https://pypi.org/project/markitdown/) at runtime, into an
-  isolated Python virtual environment on the user's machine, when `mdpipe setup` is run.
+- **How MdPipe uses it:** MarkItDown is **not part of the executable**. It is downloaded
+  from [PyPI](https://pypi.org/project/markitdown/) at runtime, into an isolated Python
+  environment on the user's machine, or installed from the optional engine pack described below.
 - MdPipe contains **no source code copied from MarkItDown**.
 
 ## Bundled with the executable
@@ -19,6 +19,7 @@ and Contributors / Microsoft Corporation:
 
 - The .NET runtime and WPF (<https://github.com/dotnet/runtime>, <https://github.com/dotnet/wpf>)
 - Microsoft.Extensions.Hosting, Http and Logging (<https://github.com/dotnet/runtime>)
+- System.Security.Cryptography.ProtectedData, which encrypts saved API keys (<https://github.com/dotnet/runtime>)
 - System.CommandLine (<https://github.com/dotnet/command-line-api>)
 
 ## Downloaded at runtime, not redistributed
@@ -28,6 +29,21 @@ and Contributors / Microsoft Corporation:
   [PSF License](https://docs.python.org/3/license.html).
 - **pip**, from <https://bootstrap.pypa.io>, under the MIT License.
 - **MarkItDown and its dependencies**, from PyPI, each under its own license.
+- **Only when a connected option is turned on in Options**, what it needs, from PyPI:
+  `youtube-transcript-api` (MIT) for web pages and YouTube; `markitdown-ocr` (MIT), `openai`
+  (Apache 2.0) and PyMuPDF (AGPL 3.0, a dependency of markitdown-ocr) for reading images; the
+  Azure Document Intelligence SDK (MIT) for Azure. None of them is in the executable or in the
+  engine pack.
+
+## The engine pack
+
+Each release also publishes `MdPipe-engine-<version>.zip`, an optional download for computers
+with no internet. Unlike the executable, it does contain third-party software, unmodified: the
+official embeddable Python (PSF License), pip (MIT), and MarkItDown (MIT) with the dependencies of
+its PDF, Word, PowerPoint, Excel and Outlook converters. These are under permissive licenses (MIT,
+BSD, Apache 2.0, PSF), except certifi, under the Mozilla Public License 2.0, whose source is at
+<https://github.com/certifi/python-certifi>. Each package's license is inside the pack, in its
+`.dist-info` folder under `Lib/site-packages`.
 
 ## Trademark & affiliation disclaimer
 

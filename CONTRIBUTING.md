@@ -69,6 +69,12 @@ it on every pull request; run it yourself whenever you touch `worker.py` or the 
 If the output changes on purpose, `./tests/engine/run.ps1 -Update` rewrites the expected files.
 Look at the diff before committing them.
 
+What gets installed lives in one place, `src/MdPipe.Infrastructure/Python/packages.json`: the
+private install, and what each connected option downloads when it is turned on. The app, these
+tests (through `tests/engine/new-engine.ps1`) and the engine pack the release builds all read it.
+The connected options are checked against a fake web page and a fake OpenAI-style service on
+`127.0.0.1`, so the tests never need the internet.
+
 ### The changelog
 
 The What's new window shows `CHANGELOG.md`, or `CHANGELOG.es.md` on a Windows in Spanish. Every

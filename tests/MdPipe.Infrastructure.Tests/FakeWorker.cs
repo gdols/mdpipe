@@ -100,6 +100,15 @@ public sealed class FakeWorker : IConversionWorkerSource, IDisposable
             reply(path=path, ok=True, markdown="# " + os.path.basename(path))
         """);
 
+    /// <summary>Answers with what it was allowed to do, read from its environment like the real one.</summary>
+    public static FakeWorker TellingItsOptions(string folder) => new(folder,
+        """
+        for path in paths():
+            env = os.environ
+            reply(path=path, ok=True, markdown="|".join([env.get("MDPIPE_NETWORK", "unset"), env.get("MDPIPE_WEB", "-"),
+                                                      env.get("MDPIPE_IMAGES", "-"), path]))
+        """);
+
     /// <summary>Starts a long PDF, says so once, and then never answers.</summary>
     public static FakeWorker QuietAfterOnePiece(string folder) => new(folder,
         """

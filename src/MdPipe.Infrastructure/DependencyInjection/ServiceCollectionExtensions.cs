@@ -21,6 +21,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PythonEnvironmentManager>();
         services.AddSingleton<IPythonEnvironmentManager>(sp => sp.GetRequiredService<PythonEnvironmentManager>());
         services.AddSingleton<IConversionWorkerSource>(sp => sp.GetRequiredService<PythonEnvironmentManager>());
+        // Private unless the app registers its own, built from what the user chose in Options.
+        services.AddSingleton<IWorkerOptionsSource, PrivateWorkerOptions>();
         services.AddSingleton<IMarkItDownConverter, MarkItDownConverter>();
         services.AddSingleton<IAppUpdateInstaller, AppUpdateInstaller>();
 

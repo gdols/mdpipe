@@ -1,0 +1,220 @@
+﻿<Window x:Class="MdPipe.Wpf.OptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:MdPipe.Wpf.Resources"
+        Title="{res:Str OptionsTitle}"
+        Width="580" SizeToContent="Height" MaxHeight="820"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Background}"
+        Icon="/MdPipe;component/Assets/icon.png"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- What each option sends where, as small coloured labels: green stays, amber leaves. -->
+        <Style x:Key="TagGreen" TargetType="Border">
+            <Setter Property="Background" Value="#DCFCE7" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="Margin" Value="0,5,6,0" />
+        </Style>
+        <Style x:Key="TagAmber" TargetType="Border" BasedOn="{StaticResource TagGreen}">
+            <Setter Property="Background" Value="#FEF3C7" />
+        </Style>
+        <Style x:Key="TagNeutral" TargetType="Border" BasedOn="{StaticResource TagGreen}">
+            <Setter Property="Background" Value="#F1F5F9" />
+        </Style>
+        <Style x:Key="Field" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Detail" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <!-- A disabled part of the window greys out instead of disappearing. -->
+        <Style x:Key="Dims" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="22" Background="{StaticResource Surface}" CornerRadius="14"
+            BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="26,22">
+        <StackPanel>
+            <TextBlock Text="{res:Str OptionsTitle}" FontSize="20" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimary}" />
+
+            <Border Background="#F1F5F9" CornerRadius="9" Padding="3" Margin="0,16,0,0"
+                    HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="mode" IsChecked="{Binding IsPrivate}">
+                        <TextBlock><Run Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" /><Run Text="  " /><Run Text="{res:Str ModePrivate}" /></TextBlock>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="mode" IsChecked="{Binding Connected}">
+                        <TextBlock><Run Text="&#xE774;" FontFamily="Segoe MDL2 Assets" /><Run Text="  " /><Run Text="{res:Str ModeConnectedLabel}" /></TextBlock>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding ModeText}" Style="{StaticResource Detail}" Margin="0,10,0,0" />
+
+            <Border Height="1" Background="{StaticResource Border}" Margin="0,16,0,0" />
+
+            <!-- Scrolls on a small screen; the buttons below stay in sight. -->
+            <ScrollViewer MaxHeight="470" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,6,0">
+            <StackPanel>
+
+            <!-- Web pages -->
+            <StackPanel IsEnabled="{Binding FeaturesEnabled}" Style="{StaticResource Dims}" Margin="0,8,0,0">
+                <CheckBox IsChecked="{Binding Web}" VerticalContentAlignment="Top">
+                    <StackPanel Margin="4,-2,0,0">
+                        <TextBlock Text="{res:Str OptWeb}" FontSize="14" Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Text="{res:Str OptWebDetail}" Style="{StaticResource Detail}" />
+                        <WrapPanel>
+                            <Border Style="{StaticResource TagGreen}"><TextBlock Text="{res:Str TagNoUpload}" FontSize="11.5" Foreground="#166534" /></Border>
+                            <Border Style="{StaticResource TagNeutral}"><TextBlock Text="{res:Str TagFree}" FontSize="11.5" Foreground="#475569" /></Border>
+                        </WrapPanel>
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource Border}" Margin="0,12,0,6" />
+
+            <!-- Images and scanned PDFs -->
+            <StackPanel IsEnabled="{Binding FeaturesEnabled}" Style="{StaticResource Dims}" Margin="0,8,0,0">
+                <CheckBox IsChecked="{Binding ReadImages}" VerticalContentAlignment="Top">
+                    <StackPanel Margin="4,-2,0,0">
+                        <TextBlock Text="{res:Str OptImages}" FontSize="14" Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Text="{res:Str OptImagesDetail}" Style="{StaticResource Detail}" />
+                    </StackPanel>
+                </CheckBox>
+
+                <StackPanel Margin="24,8,0,0" Visibility="{Binding ProvidersEnabled, Converter={StaticResource BoolToVis}}">
+                    <RadioButton GroupName="provider" IsChecked="{Binding UseOllama}" VerticalContentAlignment="Top">
+                        <StackPanel Margin="4,-2,0,0">
+                            <TextBlock Text="{res:Str ProviderOllama}" FontSize="13.5" Foreground="{StaticResource TextPrimary}" />
+                            <TextBlock Text="{res:Str ProviderOllamaDetail}" Style="{StaticResource Detail}" />
+                            <WrapPanel>
+                                <Border Style="{StaticResource TagGreen}"><TextBlock Text="{res:Str TagStaysHere}" FontSize="11.5" Foreground="#166534" /></Border>
+                                <Border Style="{StaticResource TagNeutral}"><TextBlock Text="{res:Str TagFree}" FontSize="11.5" Foreground="#475569" /></Border>
+                            </WrapPanel>
+                        </StackPanel>
+                    </RadioButton>
+                    <Grid Margin="24,4,0,8" Visibility="{Binding OllamaEnabled, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{res:Str FieldAddress}" Style="{StaticResource Field}" />
+                        <TextBox Grid.Column="1" Text="{Binding OllamaUrl, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="1" Text="{res:Str FieldModel}" Style="{StaticResource Field}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding OllamaModel, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+
+                    <RadioButton GroupName="provider" IsChecked="{Binding UseOpenAi}" VerticalContentAlignment="Top" Margin="0,8,0,0">
+                        <StackPanel Margin="4,-2,0,0">
+                            <TextBlock Text="{res:Str ProviderOpenAi}" FontSize="13.5" Foreground="{StaticResource TextPrimary}" />
+                            <WrapPanel>
+                                <Border Style="{StaticResource TagAmber}"><TextBlock Text="{res:Str TagUploadsImages}" FontSize="11.5" Foreground="#92400E" /></Border>
+                                <Border Style="{StaticResource TagAmber}"><TextBlock Text="{res:Str TagMayCost}" FontSize="11.5" Foreground="#92400E" /></Border>
+                            </WrapPanel>
+                        </StackPanel>
+                    </RadioButton>
+                    <Grid Margin="24,4,0,8" Visibility="{Binding OpenAiEnabled, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{res:Str FieldAddress}" Style="{StaticResource Field}" />
+                        <TextBox Grid.Column="1" Text="{Binding OpenAiUrl, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="1" Text="{res:Str FieldModel}" Style="{StaticResource Field}" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding OpenAiModel, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="2" Text="{res:Str FieldKey}" Style="{StaticResource Field}" />
+                        <PasswordBox Grid.Row="2" Grid.Column="1" x:Name="OpenAiKeyBox" PasswordChanged="OpenAiKey_Changed" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{res:Str KeySaved}" Style="{StaticResource Detail}"
+                                   Visibility="{Binding HasOpenAiKey, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+
+                    <RadioButton GroupName="provider" IsChecked="{Binding UseAzure}" VerticalContentAlignment="Top" Margin="0,8,0,0">
+                        <StackPanel Margin="4,-2,0,0">
+                            <TextBlock Text="{res:Str ProviderAzure}" FontSize="13.5" Foreground="{StaticResource TextPrimary}" />
+                            <WrapPanel>
+                                <Border Style="{StaticResource TagAmber}"><TextBlock Text="{res:Str TagUploadsDocuments}" FontSize="11.5" Foreground="#92400E" /></Border>
+                                <Border Style="{StaticResource TagAmber}"><TextBlock Text="{res:Str TagMayCost}" FontSize="11.5" Foreground="#92400E" /></Border>
+                            </WrapPanel>
+                        </StackPanel>
+                    </RadioButton>
+                    <Grid Margin="24,4,0,4" Visibility="{Binding AzureEnabled, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{res:Str FieldAddress}" Style="{StaticResource Field}" />
+                        <TextBox Grid.Column="1" Text="{Binding AzureEndpoint, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Row="1" Text="{res:Str FieldKey}" Style="{StaticResource Field}" />
+                        <PasswordBox Grid.Row="1" Grid.Column="1" x:Name="AzureKeyBox" PasswordChanged="AzureKey_Changed" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{res:Str KeySaved}" Style="{StaticResource Detail}"
+                                   Visibility="{Binding HasAzureKey, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+
+                    <TextBlock Text="{res:Str KeyStoredNote}" Style="{StaticResource Detail}" Margin="0,4,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Height="1" Background="{StaticResource Border}" Margin="0,14,0,6" />
+
+            <CheckBox IsChecked="{Binding CheckForUpdates}" VerticalContentAlignment="Top" Margin="0,8,0,0">
+                <StackPanel Margin="4,-2,0,0">
+                    <TextBlock Text="{res:Str OptUpdates}" FontSize="14" Foreground="{StaticResource TextPrimary}" />
+                    <TextBlock Text="{res:Str OptUpdatesDetail}" Style="{StaticResource Detail}" />
+                </StackPanel>
+            </CheckBox>
+
+            </StackPanel>
+            </ScrollViewer>
+
+            <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" FontSize="13" TextWrapping="Wrap"
+                       Margin="0,14,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="{res:Str Cancel}" Style="{StaticResource GhostButton}" IsCancel="True"
+                        Margin="0,0,10,0" Click="Cancel_Click" />
+                <Button Content="{res:Str Save}" Style="{StaticResource PrimaryButton}" IsDefault="True"
+                        Padding="22,9" Click="Save_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,6 +1,6 @@
 ﻿name: Release
 
-# Push a v* tag: builds the portable exe and attaches it to a draft release.
+# Push a v* tag: builds the portable exe and the engine pack and attaches them to a draft release.
 on:
   push:
     tags: ['v*']
@@ -95,12 +95,30 @@ jobs:
           "$hash  MdPipe.exe" | Out-File "$built.sha256" -Encoding ascii -NoNewline
           "SHA256: $hash"
 
-      - name: Attach the exe to the release
+      # For computers with no internet: Python and the private install of MarkItDown in one zip.
+      # Put next to MdPipe.exe, the app sets itself up from it.
+      - name: Build the engine pack
+        shell: pwsh
+        run: ./.github/scripts/make_engine_pack.ps1 -Out dist
+
+      # The pack is only worth publishing if its own Python converts the test documents, with the
+      # network blocked, like the engine job does in CI.
+      - name: The engine pack has to work on its own
+        shell: pwsh
+        run: |
+          $pack = Get-ChildItem dist -Filter "MdPipe-engine-*.zip" | Select-Object -First 1
+          Expand-Archive $pack.FullName -DestinationPath pack-check
+          ./pack-check/python.exe tests/engine/check_engine.py --private-only
+          if ($LASTEXITCODE -ne 0) { throw "The engine pack failed the engine check." }
+
+      - name: Attach the exe and the engine pack to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $dir = "src/MdPipe.Wpf/bin/Release/net10.0-windows/win-x64/publish"
-          $assets = @("$dir/MdPipe.exe#MdPipe.exe", "$dir/MdPipe.exe.sha256#MdPipe.exe.sha256")
+          $pack = (Get-ChildItem dist -Filter "MdPipe-engine-*.zip" | Select-Object -First 1).Name
+          $assets = @("$dir/MdPipe.exe#MdPipe.exe", "$dir/MdPipe.exe.sha256#MdPipe.exe.sha256",
+                      "dist/$pack#$pack", "dist/$pack.sha256#$pack.sha256")
           gh release view ${{ github.ref_name }} 2>$null
           if ($LASTEXITCODE -eq 0) {
             # Release already exists, just replace the files.

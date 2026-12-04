@@ -14,6 +14,8 @@
                       LogicalName="MdPipe.Infrastructure.Resources.markitdown-compat.json" />
     <EmbeddedResource Include="MarkItDown\worker.py"
                       LogicalName="MdPipe.Infrastructure.Resources.worker.py" />
+    <EmbeddedResource Include="Python\packages.json"
+                      LogicalName="MdPipe.Infrastructure.Resources.packages.json" />
   </ItemGroup>
 
   <PropertyGroup>

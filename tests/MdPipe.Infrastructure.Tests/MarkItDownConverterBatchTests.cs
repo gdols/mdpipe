@@ -109,6 +109,34 @@ public sealed class MarkItDownConverterBatchTests : IDisposable
         results[2].Success.Should().BeTrue("the stuck worker is replaced rather than waited on again");
     }
 
+    private sealed class FixedOptions(WorkerOptions options) : IWorkerOptionsSource
+    {
+        public WorkerOptions Current => options;
+    }
+
+    [Fact]
+    public async Task WithNoOptionsGiven_TheWorkerIsPrivate()
+    {
+        using var worker = FakeWorker.TellingItsOptions(_dir);
+
+        var results = await RunAsync(Converter(worker), [ConversionRequest.FromFile(Document("a.pdf"), null)]);
+
+        results[0].MarkdownContent.Should().StartWith("none|-|-|");
+    }
+
+    [Fact]
+    public async Task WhatTheUserTurnedOn_ReachesTheWorker_AndAWebAddressIsNotLookedForOnDisk()
+    {
+        using var worker = FakeWorker.TellingItsOptions(_dir);
+        var options = new FixedOptions(new WorkerOptions { Web = true, Images = ImageReader.Ollama, LlmUrl = "http://localhost:11434/v1" });
+        var converter = new MarkItDownConverter(worker, NullLogger<MarkItDownConverter>.Instance, null, options);
+
+        var results = await RunAsync(converter, [ConversionRequest.FromFile("https://es.wikipedia.org/wiki/Markdown", null)]);
+
+        results[0].Success.Should().BeTrue();
+        results[0].MarkdownContent.Should().Be("any|1|ollama|https://es.wikipedia.org/wiki/Markdown");
+    }
+
     /// <summary>Keeps every report, in order. Progress&lt;T&gt; would post them to the thread pool.</summary>
     private sealed class Recorder : IProgress<ConversionProgress>
     {

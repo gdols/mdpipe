@@ -134,6 +134,27 @@ public sealed class WindowBindingTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("en", false)]
+    [InlineData("es", true)]
+    public void TheOptionsWindowOpens(string culture, bool connected)
+    {
+        var previous = MdPipe.Wpf.Resources.Strings.Culture;
+        MdPipe.Wpf.Resources.Strings.Culture = new System.Globalization.CultureInfo(culture);
+        try
+        {
+            var settings = UserSettings.Load(Path.Combine(_dir, "settings.json"));
+            settings.Connected = connected;
+            settings.Web = connected;
+            settings.Images = connected ? MdPipe.Core.Models.ImageReader.OpenAi : MdPipe.Core.Models.ImageReader.None;
+            OnUiThread(() => ForceLayout(new OptionsWindow(new OptionsViewModel(settings))));
+        }
+        finally
+        {
+            MdPipe.Wpf.Resources.Strings.Culture = previous;
+        }
+    }
+
     [Fact]
     public void TheFormatsWindowOpens()
     {
@@ -309,6 +330,14 @@ public sealed class WindowBindingTests : IDisposable
 
     private sealed class StubEnvironment(bool broken = false) : IPythonEnvironmentManager
     {
+        public Task<IReadOnlyList<string>> MissingFeaturesAsync(
+            IReadOnlyCollection<string> features, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<string>>([]);
+
+        public Task InstallFeaturesAsync(
+            IReadOnlyCollection<string> features, string markItDownVersion, IProgress<string>? progress = null,
+            CancellationToken cancellationToken = default) => Task.CompletedTask;
+
         public Task<PythonEnvironmentInfo> GetEnvironmentInfoAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(broken
                 ? new PythonEnvironmentInfo { IsReady = false, MissingReason = "not set up" }

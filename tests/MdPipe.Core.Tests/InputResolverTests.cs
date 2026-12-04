@@ -29,6 +29,19 @@ public sealed class InputResolverTests : IDisposable
     private static IEnumerable<string> NamesOf(IEnumerable<string> paths) => paths.Select(Path.GetFileName)!;
 
     [Fact]
+    public void Images_JoinAFolderScanOnlyWhenSomethingCanReadThem()
+    {
+        // Left out normally, since MarkItDown gets nothing from them. With text recognition turned
+        // on in Options they are worth picking up.
+        CreateFile("scans/page.png");
+        CreateFile("scans/report.pdf");
+        var folder = Path.Combine(_root, "scans");
+
+        NamesOf(_sut.Resolve([folder]).Files).Should().BeEquivalentTo(["report.pdf"]);
+        NamesOf(_sut.Resolve([folder], alsoInclude: [".png"]).Files).Should().BeEquivalentTo(["report.pdf", "page.png"]);
+    }
+
+    [Fact]
     public void Resolve_WithSeveralFiles_KeepsThemInOrder()
     {
         var a = CreateFile("a.pdf");

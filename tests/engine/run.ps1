@@ -1,6 +1,7 @@
 # Builds the Python that MdPipe downloads for its users, installs MarkItDown in it the same way
 # the app does, and runs check_engine.py with it. Once per version a client can have: the one this
 # build pins (stableVersion) and the one before it, which the CLI still accepts without reinstalling.
+# The connected features are installed too, so their checks run; markitdown-ocr needs 0.1.10.
 #
 #   ./tests/engine/run.ps1             # both versions
 #   ./tests/engine/run.ps1 0.1.10      # just one
@@ -14,9 +15,6 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 
-# Read from the code and the manifest so this can't drift from what users actually get.
-$manager = Get-Content (Join-Path $root "src\MdPipe.Infrastructure\Python\PythonEnvironmentManager.cs") -Raw
-$python = [regex]::Match($manager, 'EmbeddedPythonVersion = "([^"]+)"').Groups[1].Value
 $manifest = Get-Content (Join-Path $root "manifest\markitdown-compat.json") -Raw | ConvertFrom-Json
 if (-not $Versions) {
     $stable = $manifest.stableVersion
@@ -25,41 +23,21 @@ if (-not $Versions) {
 }
 
 $cache = Join-Path ([IO.Path]::GetTempPath()) "mdpipe-engine"
-New-Item -ItemType Directory -Force $cache | Out-Null
-$zip = Join-Path $cache "python-$python-embed-amd64.zip"
-if (-not (Test-Path $zip)) {
-    Invoke-WebRequest "https://www.python.org/ftp/python/$python/python-$python-embed-amd64.zip" -OutFile $zip
-}
-$getPip = Join-Path $cache "get-pip.py"
-if (-not (Test-Path $getPip)) {
-    Invoke-WebRequest "https://bootstrap.pypa.io/get-pip.py" -OutFile $getPip
-}
-
 $failed = @()
 foreach ($version in $Versions) {
-    $dir = Join-Path $cache "python-$python-markitdown-$version"
-    $exe = Join-Path $dir "python.exe"
+    $features = @("web", "images-azure")
+    if ([version]$version -ge [version]"0.1.10") { $features += "images-llm" }
 
+    $dir = Join-Path $cache "markitdown-$version-$($features -join '+')"
     if (-not (Test-Path (Join-Path $dir "ready"))) {
-        if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
-        Expand-Archive $zip -DestinationPath $dir
-
-        # The same three steps as PythonEnvironmentManager: turn site on, add site-packages, get pip.
-        $pth = Get-ChildItem $dir -Filter "python*._pth" | Select-Object -First 1
-        $lines = Get-Content $pth.FullName | ForEach-Object { if ($_.Trim().TrimStart('#').Trim() -eq "import site") { "import site" } else { $_ } }
-        Set-Content -Path $pth.FullName -Value ($lines + "Lib\site-packages") -Encoding ascii
-
-        & $exe $getPip --no-warn-script-location
-        if ($LASTEXITCODE -ne 0) { throw "get-pip failed" }
-        & $exe -m pip install "markitdown[all]==$version" --disable-pip-version-check --no-warn-script-location
-        if ($LASTEXITCODE -ne 0) { throw "Installing MarkItDown $version failed" }
+        & (Join-Path $PSScriptRoot "new-engine.ps1") -Version $version -Destination $dir -Features $features
         New-Item -ItemType File (Join-Path $dir "ready") | Out-Null
     }
 
     Write-Host "`n=== MarkItDown $version ===" -ForegroundColor Cyan
     $arguments = @((Join-Path $PSScriptRoot "check_engine.py"))
     if ($Update) { $arguments += "--update" }
-    & $exe @arguments
+    & (Join-Path $dir "python.exe") @arguments
     if ($LASTEXITCODE -ne 0) { $failed += $version }
 }
 

@@ -1,4 +1,7 @@
-﻿using FluentAssertions;
+﻿using System.IO.Compression;
+using FluentAssertions;
+using MdPipe.Core.Exceptions;
+using MdPipe.Core.Models;
 using MdPipe.Infrastructure.Python;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -234,6 +237,85 @@ public sealed class PythonEnvironmentManagerTests : IDisposable
         // Without this an embedded Python, once downloaded, stayed on its version for good, and
         // bumping EmbeddedPythonVersion only ever reached new installs.
         PythonEnvironmentManager.ReadHealth(output, embedded).Should().Be(healthy);
+    }
+
+    // --- the engine pack, for computers with no internet ------------------------------------
+
+    /// <summary>A pack next to a pretend MdPipe.exe. The real one holds a whole Python; these
+    /// tests only need what the manager looks at before trusting it.</summary>
+    private string PackFolder(string version, bool withMarkItDown = true)
+    {
+        var folder = Path.Combine(_root, "exe");
+        Directory.CreateDirectory(folder);
+        using var zip = ZipFile.Open(Path.Combine(folder, PythonEnvironmentManager.PackFileName(version)), ZipArchiveMode.Create);
+        zip.CreateEntry("python.exe");
+        if (withMarkItDown) zip.CreateEntry($"Lib/site-packages/markitdown-{version}.dist-info/METADATA");
+        return folder;
+    }
+
+    private PythonEnvironmentManager SutWithPack(string folder) =>
+        new(NullLogger<PythonEnvironmentManager>.Instance, new NoHttp(), _root, folder);
+
+    [Fact]
+    public async Task APackForThisVersion_SetsUpWithoutDownloadingAnything()
+    {
+        // A venv on a system Python would be picked before the pack, so it has to go.
+        Touch(@"venv\Scripts\python.exe");
+        var sut = SutWithPack(PackFolder("0.1.10"));
+
+        (await sut.TryInstallFromPackAsync("0.1.10", null, default)).Should().BeTrue();
+
+        sut.PythonExecutable.Should().Be(Path.Combine(_root, "python", "python.exe"));
+        Directory.Exists(Path.Combine(_root, "venv")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task APackForAnotherVersion_IsLeftAlone()
+    {
+        var sut = SutWithPack(PackFolder("0.1.9"));
+
+        (await sut.TryInstallFromPackAsync("0.1.10", null, default)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ABrokenPack_SaysSoAndLeavesTheEngineThatWasThere()
+    {
+        var existing = Touch(@"python\python.exe");
+        var sut = SutWithPack(PackFolder("0.1.10", withMarkItDown: false));
+
+        var act = () => sut.TryInstallFromPackAsync("0.1.10", null, default);
+
+        (await act.Should().ThrowAsync<PythonEnvironmentException>())
+            .Which.Message.Should().Contain(PythonEnvironmentManager.PackFileName("0.1.10"));
+        File.Exists(existing).Should().BeTrue();
+    }
+
+    // --- what gets installed ------------------------------------------------------------------
+
+    [Fact]
+    public void ThePrivateInstall_LeavesOutEverythingThatTalksToAnOnlineService()
+    {
+        var base_ = PythonEnvironmentManager.LoadPackages().Base.Should().ContainSingle().Subject;
+
+        base_.Should().StartWith("markitdown[").And.Contain("pdf").And.Contain("docx");
+        foreach (var online in new[] { "all", "audio", "az-", "youtube" })
+            base_.Should().NotContain(online);
+    }
+
+    [Theory]
+    [InlineData(true, ImageReader.None)]
+    [InlineData(false, ImageReader.Ollama)]
+    [InlineData(false, ImageReader.OpenAi)]
+    [InlineData(false, ImageReader.Azure)]
+    public void EveryConnectedFeature_SaysWhatToCheckAndWhatToInstall(bool web, ImageReader images)
+    {
+        var packages = PythonEnvironmentManager.LoadPackages();
+
+        foreach (var feature in new WorkerOptions { Web = web, Images = images }.RequiredFeatures)
+        {
+            packages.Feature(feature).Check.Should().NotBeEmpty();
+            packages.Feature(feature).Install.Should().NotBeEmpty();
+        }
     }
 
     /// <summary>Nothing here reaches the network; asking for a client would be a bug in the test.</summary>

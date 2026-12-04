@@ -153,4 +153,52 @@ El primer arranque necesita internet para descargar de python.org y PyPI. En una
   <data name="ReleaseDateFormat" xml:space="preserve"><value>d 'de' MMMM 'de' yyyy</value></data>
   <data name="SwitchLanguage" xml:space="preserve"><value>English</value></data>
   <data name="SwitchLanguageTip" xml:space="preserve"><value>Mostrar MdPipe en inglés</value></data>
+  <data name="Options" xml:space="preserve"><value>Opciones</value></data>
+  <data name="ModePrivate" xml:space="preserve"><value>Privado</value></data>
+  <data name="ModeConnected" xml:space="preserve"><value>Con conexión: {0}</value></data>
+  <data name="ModePrivateTip" xml:space="preserve"><value>Nada sale de tu ordenador: el conversor no tiene red.</value></data>
+  <data name="ModeConnectedTip" xml:space="preserve"><value>Algunas opciones usan internet. Elige Privado en Opciones para apagarlas todas.</value></data>
+  <data name="FeatureWeb" xml:space="preserve"><value>páginas web</value></data>
+  <data name="FeatureOllama" xml:space="preserve"><value>imágenes con Ollama</value></data>
+  <data name="FeatureOpenAi" xml:space="preserve"><value>imágenes con OpenAI</value></data>
+  <data name="FeatureAzure" xml:space="preserve"><value>documentos con Azure</value></data>
+  <data name="WebAddressHint" xml:space="preserve"><value>Pega una dirección web</value></data>
+  <data name="AddWebAddress" xml:space="preserve"><value>Añadir</value></data>
+  <data name="NotAWebAddress" xml:space="preserve"><value>Eso no es una dirección web. Tiene que empezar por http:// o https://.</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Opciones de MdPipe</value></data>
+  <data name="ModePrivateText" xml:space="preserve"><value>Nada sale de tu ordenador. El conversor no tiene red.</value></data>
+  <data name="ModeConnectedText" xml:space="preserve"><value>Marca solo lo que quieras usar. Cada opción dice qué sale de tu ordenador y a dónde.</value></data>
+  <data name="OptWeb" xml:space="preserve"><value>Convertir páginas web y vídeos de YouTube</value></data>
+  <data name="OptWebDetail" xml:space="preserve"><value>Pega una dirección en la ventana principal y MdPipe descarga la página.</value></data>
+  <data name="TagNoUpload" xml:space="preserve"><value>No sube tus archivos</value></data>
+  <data name="TagFree" xml:space="preserve"><value>Gratis</value></data>
+  <data name="OptImages" xml:space="preserve"><value>Leer imágenes y PDF escaneados</value></data>
+  <data name="OptImagesDetail" xml:space="preserve"><value>Un modelo de visión lee el texto de imágenes, fotos de documentos y escaneos.</value></data>
+  <data name="ProviderOllama" xml:space="preserve"><value>En este ordenador, con Ollama</value></data>
+  <data name="ProviderOllamaDetail" xml:space="preserve"><value>Necesita Ollama abierto y un modelo de visión, como qwen2.5vl.</value></data>
+  <data name="TagStaysHere" xml:space="preserve"><value>Se queda en tu ordenador</value></data>
+  <data name="ProviderOpenAi" xml:space="preserve"><value>OpenAI, u otro servicio con la misma API</value></data>
+  <data name="TagUploadsImages" xml:space="preserve"><value>Sube las imágenes a ese servicio</value></data>
+  <data name="TagMayCost" xml:space="preserve"><value>Puede costar dinero</value></data>
+  <data name="ProviderAzure" xml:space="preserve"><value>Azure Document Intelligence</value></data>
+  <data name="TagUploadsDocuments" xml:space="preserve"><value>Sube los documentos enteros a tu Azure</value></data>
+  <data name="FieldAddress" xml:space="preserve"><value>Dirección</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Modelo</value></data>
+  <data name="FieldKey" xml:space="preserve"><value>Clave</value></data>
+  <data name="KeySaved" xml:space="preserve"><value>Guardada. Déjala vacía para conservarla.</value></data>
+  <data name="KeyStoredNote" xml:space="preserve"><value>Las claves se guardan cifradas, solo para tu cuenta de Windows.</value></data>
+  <data name="OptUpdates" xml:space="preserve"><value>Buscar versiones nuevas al arrancar</value></data>
+  <data name="OptUpdatesDetail" xml:space="preserve"><value>Descarga un archivo pequeño de GitHub. Desmárcalo y MdPipe no se conecta nunca por su cuenta.</value></data>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="NeedsOllamaModel" xml:space="preserve"><value>Escribe el nombre del modelo de Ollama.</value></data>
+  <data name="NeedsOpenAiKey" xml:space="preserve"><value>Escribe la clave y el modelo, o elige otra forma de leer imágenes.</value></data>
+  <data name="NeedsAzure" xml:space="preserve"><value>Escribe la dirección y la clave de tu recurso de Azure.</value></data>
+  <data name="NeedsAddress" xml:space="preserve"><value>La dirección tiene que empezar por http:// o https://.</value></data>
+  <data name="InstallingFeatures" xml:space="preserve"><value>Descargando lo que necesitan las opciones…</value></data>
+  <data name="OptionsSaved" xml:space="preserve"><value>Opciones guardadas</value></data>
+  <data name="FeaturesFailedTitle" xml:space="preserve"><value>No se pudo descargar lo que necesitan las opciones</value></data>
+  <data name="FeaturesFailedBody" xml:space="preserve"><value>Las opciones se han guardado, pero no se pudo descargar lo que necesitan. Revisa la conexión y vuelve a guardarlas.
+
+{0}</value></data>
+  <data name="ModeConnectedLabel" xml:space="preserve"><value>Con conexión</value></data>
 </root>

@@ -5,6 +5,19 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
 
 ## 0.10.0 - 2026-12-03
 
+- **Privado o con conexión, tú eliges.** MdPipe es privado salvo que digas lo contrario, y ahora
+  está garantizado: el conversor no tiene red, se le corta a nivel de sistema, así que ni un byte
+  de tus documentos puede salir ni por error. Una ventana nueva de Opciones permite activar, una a
+  una, las cosas que necesitan conexión: convertir páginas web y vídeos de YouTube, y leer imágenes
+  y PDF escaneados con Ollama en tu propio ordenador, con OpenAI o un servicio parecido, o con
+  Azure. Cada una dice qué sale de tu ordenador y a dónde, la ventana principal enseña siempre lo
+  que está activo, y Privado lo apaga todo de un clic. Las claves se guardan cifradas, solo para
+  tu cuenta de Windows.
+- **Instalación sin internet.** Cada versión trae ahora un paquete del motor de unos 95 MB. Ponlo
+  junto a MdPipe.exe y el primer arranque se instala desde él en vez de descargar nada.
+- **Una primera descarga más pequeña**, un tercio menos: las partes de MarkItDown que hablan con
+  servicios en línea solo se descargan si activas alguna. Y una opción para no buscar
+  actualizaciones nunca, para que MdPipe no se conecte por su cuenta en absoluto.
 - **Los PDF largos se convierten por partes.** Un libro de varios cientos de páginas se convierte
   ahora de 100 en 100 páginas y se vuelve a unir en un solo `.md`, y la lista enseña por dónde va
   ("400 de 800 páginas"). Un PDF que tardaba más de cinco minutos fallaba por tiempo; ahora el

@@ -20,8 +20,11 @@ namespace MdPipe.Infrastructure.MarkItDown;
 public sealed class MarkItDownConverter(
     IConversionWorkerSource workerSource,
     ILogger<MarkItDownConverter> logger,
-    TimeSpan? perFileTimeout = null) : IMarkItDownConverter
+    TimeSpan? perFileTimeout = null,
+    IWorkerOptionsSource? optionsSource = null) : IMarkItDownConverter
 {
+    private readonly IWorkerOptionsSource _options = optionsSource ?? new PrivateWorkerOptions();
+
     /// <summary>
     /// Deliberately generous: a large document can legitimately take minutes, so this is a "something
     /// is stuck" threshold, not a performance budget. Long PDFs report progress between pieces and
@@ -50,6 +53,7 @@ public sealed class MarkItDownConverter(
         }
 
         var script = workerSource.EnsureWorkerScript();
+        var options = _options.Current;
         Worker? worker = null;
 
         try
@@ -58,13 +62,21 @@ public sealed class MarkItDownConverter(
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (!File.Exists(request.SourcePath))
+                // A web address goes to the worker as it is; whether it may fetch it is the worker's
+                // call, made from the options it was started with.
+                if (!WorkerOptions.IsWebAddress(request.SourcePath) && !File.Exists(request.SourcePath))
                 {
                     yield return ConversionResult.Fail($"Source file not found: {request.SourcePath}");
                     continue;
                 }
 
-                worker ??= Worker.Start(pythonExe, script);
+                if (worker is null)
+                {
+                    worker = Worker.Start(pythonExe, script, options);
+                    if (!options.IsPrivate)
+                        logger.LogInformation("Worker started with network {Scope}, web {Web}, images {Images}",
+                            options.NetworkScope, options.Web, options.Images);
+                }
                 logger.LogInformation("Converting {File}", request.SourcePath);
 
                 var (result, workerLost) = await ConvertOneAsync(worker, request, cancellationToken);
@@ -154,8 +166,8 @@ public sealed class MarkItDownConverter(
         // "converted" file is the worst of both: it looks like it worked and holds nothing.
         if (string.IsNullOrWhiteSpace(markdown))
             return (ConversionResult.Fail(
-                "No text was found in this file. Images and scanned PDFs need text recognition (OCR), " +
-                "which MarkItDown doesn't do."), false);
+                "No text was found in this file. Images and scanned PDFs need text recognition (OCR): " +
+                "you can turn it on in Options, with Ollama on this computer or a service of your choice."), false);
 
         if (request.OutputPath is null)
             return (ConversionResult.Ok(markdown), false);
@@ -264,7 +276,7 @@ public sealed class MarkItDownConverter(
             }
         }
 
-        public static Worker Start(string pythonExe, string scriptPath)
+        public static Worker Start(string pythonExe, string scriptPath, WorkerOptions options)
         {
             var psi = new ProcessStartInfo(pythonExe, $"\"{scriptPath}\"")
             {
@@ -281,6 +293,18 @@ public sealed class MarkItDownConverter(
                 StandardErrorEncoding = Utf8NoBom,
                 Environment = { ["PYTHONIOENCODING"] = "utf-8" }
             };
+
+            foreach (var (name, value) in options.ToEnvironment())
+                psi.Environment[name] = value;
+
+            // Only a worker allowed out gets the Windows proxy, which Python doesn't find on its own.
+            if (options.NetworkScope == "any")
+            {
+                if (Python.PythonEnvironmentManager.SystemProxy.Http is { } http && !psi.Environment.ContainsKey("HTTP_PROXY"))
+                    psi.Environment["HTTP_PROXY"] = http;
+                if (Python.PythonEnvironmentManager.SystemProxy.Https is { } https && !psi.Environment.ContainsKey("HTTPS_PROXY"))
+                    psi.Environment["HTTPS_PROXY"] = https;
+            }
 
             var process = Process.Start(psi)
                 ?? throw new Core.Exceptions.ConversionException("Failed to start the conversion worker.");

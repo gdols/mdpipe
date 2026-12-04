@@ -77,6 +77,8 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
             },
             () => CanCancel);
         UpdateNotice = new UpdateNoticeViewModel(updates, updateInstaller, dialogs, this, runningVersion);
+        AddWebAddressCommand = new RelayCommand(AddWebAddress, () => ShowWebAddress);
+        _setupOrchestrator.LookForUpdates = settings.CheckForUpdates;
 
         if (!string.IsNullOrEmpty(_settings.OutputFolder) && Directory.Exists(_settings.OutputFolder))
             _outputFolder = _settings.OutputFolder;
@@ -109,6 +111,134 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
     public RelayCommand ChooseOutputFolderCommand { get; }
     public RelayCommand ReinstallCommand { get; }
     public RelayCommand CancelCommand { get; }
+    public RelayCommand AddWebAddressCommand { get; }
+
+    // --- Private or connected -------------------------------------------------------------------
+
+    /// <summary>Anything in Options that uses the network is on.</summary>
+    public bool IsConnected => !_settings.ToWorkerOptions().IsPrivate;
+
+    /// <summary>The label next to the status: "Private", or what is connected and to what.</summary>
+    public string ModeText
+    {
+        get
+        {
+            var options = _settings.ToWorkerOptions();
+            if (options.IsPrivate) return Strings.ModePrivate;
+
+            var names = new List<string>();
+            if (options.Web) names.Add(Strings.FeatureWeb);
+            names.Add(options.Images switch
+            {
+                ImageReader.Ollama => Strings.FeatureOllama,
+                ImageReader.OpenAi => Strings.FeatureOpenAi,
+                ImageReader.Azure => Strings.FeatureAzure,
+                _ => ""
+            });
+            return string.Format(Strings.ModeConnected, string.Join(", ", names.Where(n => n.Length > 0)));
+        }
+    }
+
+    public string ModeTip => IsConnected ? Strings.ModeConnectedTip : Strings.ModePrivateTip;
+
+    public bool ShowWebAddress => IsConnected && _settings.Web;
+
+    private string _webAddress = string.Empty;
+    private string? _webAddressError;
+
+    public string WebAddress
+    {
+        get => _webAddress;
+        set
+        {
+            if (SetProperty(ref _webAddress, value)) WebAddressError = null;
+        }
+    }
+
+    public string? WebAddressError
+    {
+        get => _webAddressError;
+        private set => SetProperty(ref _webAddressError, value);
+    }
+
+    private void AddWebAddress()
+    {
+        var address = WebAddress.Trim();
+        if (!WorkerOptions.IsWebAddress(address))
+        {
+            WebAddressError = Strings.NotAWebAddress;
+            return;
+        }
+
+        if (!Files.Any(f => f.SourcePath.Equals(address, StringComparison.OrdinalIgnoreCase)))
+            Files.Add(new FileItemViewModel(address));
+        WebAddress = string.Empty;
+        CommandManagerRefresh();
+    }
+
+    /// <summary>Extensions a folder scan picks up because something in Options can read them.</summary>
+    private IEnumerable<string> ReadableExtras =>
+        _settings.ToWorkerOptions().Images == ImageReader.None
+            ? []
+            : [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp"];
+
+    public OptionsViewModel CreateOptions() => new(_settings);
+
+    /// <summary>
+    /// Saves what the Options window says and downloads whatever the options turned on need. The
+    /// options stay saved if the download fails; saving again retries it.
+    /// </summary>
+    public async Task SaveOptionsAsync(OptionsViewModel options)
+    {
+        if (!options.TryApplyTo(_settings)) return;
+
+        _settings.Save();
+        _setupOrchestrator.LookForUpdates = _settings.CheckForUpdates;
+        foreach (var name in new[] { nameof(IsConnected), nameof(ModeText), nameof(ModeTip), nameof(ShowWebAddress) })
+            OnPropertyChanged(name);
+        CommandManagerRefresh();
+
+        await InstallWhatOptionsNeedAsync(quiet: false);
+    }
+
+    /// <param name="partOfSetup">Called from the start-up job, which is already busy and owns the
+    /// busy state.</param>
+    private async Task InstallWhatOptionsNeedAsync(bool quiet, bool partOfSetup = false)
+    {
+        var features = _settings.ToWorkerOptions().RequiredFeatures;
+        if (features.Count == 0 || !IsReady || (IsBusy && !partOfSetup))
+        {
+            if (!quiet && !IsBusy) SetStatus(() => Strings.OptionsSaved);
+            return;
+        }
+
+        if (!partOfSetup) IsBusy = true;
+        var statusBefore = _statusAgain;
+        try
+        {
+            var missing = await _environmentManager.MissingFeaturesAsync(features);
+            if (missing.Count > 0)
+            {
+                SetStatus(() => Strings.InstallingFeatures);
+                var version = await _environmentManager.GetInstalledVersionAsync() ?? "";
+                await _environmentManager.InstallFeaturesAsync(missing, version);
+            }
+
+            if (!quiet) SetStatus(() => Strings.OptionsSaved);
+            else if (missing.Count > 0 && statusBefore is not null) SetStatus(statusBefore);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Installing what the options need failed.");
+            SetStatus(() => Strings.FeaturesFailedTitle);
+            _dialogs.ShowMessage(string.Format(Strings.FeaturesFailedBody, ex.Message) + LogHint,
+                Strings.FeaturesFailedTitle, DialogKind.Warning);
+        }
+        finally
+        {
+            if (!partOfSetup) IsBusy = false;
+        }
+    }
 
     /// <summary>The bar offering a newer MdPipe, which looks after itself.</summary>
     public UpdateNoticeViewModel UpdateNotice { get; }
@@ -274,6 +404,9 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
 
             // Came back with the setup, so it cost nothing extra and works the same offline.
             announced = result.App;
+
+            // A new engine, or options saved while offline: whatever is turned on gets what it needs.
+            await InstallWhatOptionsNeedAsync(quiet: true, partOfSetup: true);
             runFinished = true;
         }
         catch (PythonNotFoundException ex)
@@ -397,7 +530,7 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
                 StatusMessage = found == 0 ? Strings.Scanning : Count(found, Strings.ScanningFoundOne, Strings.ScanningFound));
 
             resolution = await Task.Run(
-                () => _inputResolver.Resolve(paths, recursive: true, IncludeEverything, progress, token), token);
+                () => _inputResolver.Resolve(paths, recursive: true, IncludeEverything, progress, token, ReadableExtras), token);
         }
         catch (OperationCanceledException)
         {
@@ -457,7 +590,12 @@ public sealed class MainViewModel : ObservableObject, IUpdateHost
         // Destinations first: the batch goes to the worker in one go, which is what lets one Python
         // process handle all of them instead of paying the two-second import per file. It is also the
         // moment to notice a .md that is already there, which may well be someone's own notes.
-        var sources = pending.Select(f => f.SourcePath).ToList();
+        // A web page has no folder of its own: it is planned as if it were a file in the output
+        // folder, or in Documents when each Markdown goes next to its original.
+        var webFolder = OutputFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var sources = pending
+            .Select(f => f.IsWeb ? Path.Combine(webFolder, WebAddresses.FileNameFor(f.SourcePath) + ".html") : f.SourcePath)
+            .ToList();
         var plan = OutputPathResolver.Plan(sources, OutputFolder);
         var alreadyThere = plan.Count(p => File.Exists(p.FullPath));
         if (alreadyThere > 0)
