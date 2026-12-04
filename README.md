@@ -145,7 +145,7 @@ closest to your Windows, and the list at the bottom of the window, each language
 and named in itself, switches to any other on the spot. It remembers your choice.
 
 <p align="center">
-  <img src="assets/screenshots/app-spanish.png" alt="The same window on a Spanish Windows" width="640">
+  <img src="assets/screenshots/app-languages.png" alt="The language list at the bottom of the window, thirteen languages with their flags" width="560">
 </p>
 
 ## What it does
