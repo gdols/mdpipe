@@ -54,6 +54,9 @@ public sealed class MarkItDownConverter(
 
         var script = workerSource.EnsureWorkerScript();
         var options = _options.Current;
+        // A vision model reading every picture in a deck can be busy for a long while between two
+        // things to say, so the "is it stuck?" threshold is wider when one is in use.
+        var timeout = options.Images == ImageReader.None ? _perFileTimeout : Max(_perFileTimeout, TimeSpan.FromMinutes(30));
         Worker? worker = null;
 
         try
@@ -79,7 +82,7 @@ public sealed class MarkItDownConverter(
                 }
                 logger.LogInformation("Converting {File}", request.SourcePath);
 
-                var (result, workerLost) = await ConvertOneAsync(worker, request, cancellationToken);
+                var (result, workerLost) = await ConvertOneAsync(worker, request, timeout, options, cancellationToken);
 
                 if (workerLost)
                 {
@@ -97,8 +100,10 @@ public sealed class MarkItDownConverter(
         }
     }
 
+    private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
+
     private async Task<(ConversionResult Result, bool WorkerLost)> ConvertOneAsync(
-        Worker worker, ConversionRequest request, CancellationToken cancellationToken)
+        Worker worker, ConversionRequest request, TimeSpan timeout, WorkerOptions options, CancellationToken cancellationToken)
     {
         WorkerResponse? response;
         var sent = false;
@@ -109,14 +114,14 @@ public sealed class MarkItDownConverter(
             try
             {
                 line = sent
-                    ? await worker.ReadAsync(_perFileTimeout, cancellationToken)
-                    : await worker.RequestAsync(request.SourcePath, _perFileTimeout, cancellationToken);
+                    ? await worker.ReadAsync(timeout, cancellationToken)
+                    : await worker.RequestAsync(request.SourcePath, timeout, cancellationToken);
                 sent = true;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                logger.LogWarning("Conversion of {File} timed out after {Minutes} minutes", request.SourcePath, _perFileTimeout.TotalMinutes);
-                return (ConversionResult.Fail($"Timed out after {_perFileTimeout.TotalMinutes:0} minutes."), true);
+                logger.LogWarning("Conversion of {File} timed out after {Minutes} minutes", request.SourcePath, timeout.TotalMinutes);
+                return (ConversionResult.Fail($"Timed out after {timeout.TotalMinutes:0} minutes."), true);
             }
 
             if (line is null)
@@ -165,9 +170,11 @@ public sealed class MarkItDownConverter(
         // Images and scanned PDFs come back as an empty string, and writing that out as a
         // "converted" file is the worst of both: it looks like it worked and holds nothing.
         if (string.IsNullOrWhiteSpace(markdown))
-            return (ConversionResult.Fail(
-                "No text was found in this file. Images and scanned PDFs need text recognition (OCR): " +
-                "you can turn it on in Options, with Ollama on this computer or a service of your choice."), false);
+            return (ConversionResult.Fail(options.Images == ImageReader.None
+                ? "No text was found in this file. Images and scanned PDFs need text recognition (OCR): " +
+                  "you can turn it on in Options, with Ollama on this computer or a service of your choice."
+                : "No text was found in this file, not even by the image reader in Options. If it has text, " +
+                  "check that the service is running and that the model can read images."), false);
 
         if (request.OutputPath is null)
             return (ConversionResult.Ok(markdown), false);

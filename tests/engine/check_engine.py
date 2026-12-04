@@ -268,6 +268,20 @@ def check_connected(docs):
         reply, _ = one(docs / "escaneado.pdf", ollama)
         check("Ollama: a scanned PDF is read", reply.get("ok") and "TEXTO RECONOCIDO" in reply["markdown"], str(reply))
 
+        # Each page costs a vision model seconds, so a scan goes in small pieces that report in
+        # long before MdPipe's timeout, instead of one silent stretch for the whole document.
+        from PIL import Image
+        pages = [Image.new("RGB", (300, 200), "white") for _ in range(12)]
+        pages[0].save(docs / "escaneado-largo.pdf", "PDF", save_all=True, append_images=pages[1:])
+        w = Worker(subprocess.DEVNULL, env=ollama, offline=False)
+        try:
+            reply, progress = w.convert(docs / "escaneado-largo.pdf")
+        finally:
+            w.close()
+        check("Ollama: a 12-page scan goes five pages at a time", reply.get("ok")
+              and [p["done"] for p in progress] == [0, worker.OCR_PIECE_PAGES, worker.OCR_PIECE_PAGES * 2],
+              f"{progress} {reply.get('error')}")
+
         # Allowed this computer only, pointed somewhere else: refused at once, not after a timeout.
         reply, took = one(docs / "blanco.png", dict(ollama, MDPIPE_LLM_URL="http://10.255.255.1:9/v1"))
         check("this computer only: anything further is blocked", not reply["ok"] and took < 15,

@@ -66,6 +66,22 @@ public sealed class OptionsTests : IDisposable
         options.NetworkScope.Should().Be("local", "Ollama here needs this computer and nothing else");
     }
 
+    [Theory]
+    [InlineData("\"Gemini\"")]   // a reader a later MdPipe might add
+    [InlineData("7")]
+    [InlineData("null")]
+    public void AnImageReaderItDoesntKnow_LeavesTheRestOfTheSettingsAlone(string images)
+    {
+        var path = Path.Combine(_dir, "settings.json");
+        File.WriteAllText(path, $$"""{"OutputFolder":"D:/out","Language":"de","Images":{{images}}}""");
+
+        var settings = UserSettings.Load(path);
+
+        settings.OutputFolder.Should().Be("D:/out");
+        settings.Language.Should().Be("de");
+        settings.Images.Should().Be(ImageReader.None);
+    }
+
     [Fact]
     public void AKey_IsSavedEncrypted_AndReadBackForTheWorker()
     {

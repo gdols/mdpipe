@@ -137,6 +137,30 @@ public sealed class MarkItDownConverterBatchTests : IDisposable
         results[0].MarkdownContent.Should().Be("any|1|ollama|https://es.wikipedia.org/wiki/Markdown");
     }
 
+    [Fact]
+    public async Task WithAVisionModelReadingImages_TheTimeoutIsWider()
+    {
+        // A deck with fifty pictures keeps a vision model busy far longer than the five minutes a
+        // plain conversion gets, and that is not the same as stuck.
+        using var worker = FakeWorker.Slow(_dir, 3);
+        var options = new FixedOptions(new WorkerOptions { Images = ImageReader.Ollama, LlmUrl = "http://localhost:11434/v1" });
+        var converter = new MarkItDownConverter(worker, NullLogger<MarkItDownConverter>.Instance, TimeSpan.FromSeconds(1), options);
+
+        var results = await RunAsync(converter, [ConversionRequest.FromFile(Document("deck.pptx"), null)]);
+
+        results.Should().ContainSingle().Which.Success.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task WithoutIt_TheUsualTimeoutStillApplies()
+    {
+        using var worker = FakeWorker.Slow(_dir, 3);
+
+        var results = await RunAsync(Converter(worker, TimeSpan.FromSeconds(1)), [ConversionRequest.FromFile(Document("deck.pptx"), null)]);
+
+        results.Should().ContainSingle().Which.ErrorMessage.Should().Contain("Timed out");
+    }
+
     /// <summary>Keeps every report, in order. Progress&lt;T&gt; would post them to the thread pool.</summary>
     private sealed class Recorder : IProgress<ConversionProgress>
     {

@@ -5,6 +5,22 @@ using MdPipe.Core.Models;
 
 namespace MdPipe.Wpf;
 
+/// <summary>
+/// Reads the image reader by name, and anything it doesn't know as None. A value from a newer
+/// MdPipe would otherwise fail the whole file and take the output folder and the rest with it.
+/// </summary>
+public sealed class LenientImageReader : System.Text.Json.Serialization.JsonConverter<ImageReader>
+{
+    public override ImageReader Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+        reader.TokenType == JsonTokenType.String && Enum.TryParse<ImageReader>(reader.GetString(), out var value)
+            && Enum.IsDefined(value)
+            ? value
+            : ImageReader.None;
+
+    public override void Write(Utf8JsonWriter writer, ImageReader value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(value.ToString());
+}
+
 /// <summary>What the converter may do, read from the settings each time a batch starts.</summary>
 public sealed class SettingsWorkerOptions(UserSettings settings) : IWorkerOptionsSource
 {
@@ -33,7 +49,7 @@ public sealed class UserSettings
 
     public bool Web { get; set; }
 
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(LenientImageReader))]
     public ImageReader Images { get; set; }
 
     public string OllamaUrl { get; set; } = "http://localhost:11434";

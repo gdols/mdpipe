@@ -109,6 +109,14 @@ public sealed class FakeWorker : IConversionWorkerSource, IDisposable
                                                       env.get("MDPIPE_IMAGES", "-"), path]))
         """);
 
+    /// <summary>Takes its time over every file, like a vision model reading pictures.</summary>
+    public static FakeWorker Slow(string folder, double seconds) => new(folder,
+        $$"""
+        for path in paths():
+            time.sleep({{seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)}})
+            reply(path=path, ok=True, markdown="# " + os.path.basename(path))
+        """);
+
     /// <summary>Starts a long PDF, says so once, and then never answers.</summary>
     public static FakeWorker QuietAfterOnePiece(string folder) => new(folder,
         """

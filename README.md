@@ -58,8 +58,8 @@ is not about to start.
 Once the first launch has set things up, MdPipe converts with the network cable
 pulled out. It is private unless you say otherwise, and that is enforced, not
 just promised: the converter runs with every connection refused at the socket,
-so nothing can leave your computer, not even by mistake. The parts of MarkItDown
-that talk to online services aren't even installed.
+so nothing can leave your computer, not even by mistake. A new install doesn't
+even include the parts of MarkItDown that talk to online services.
 
 The engine tests check it on every change: they run MdPipe's converter over PDF,
 Word, Excel, PowerPoint, CSV, HTML, ZIP and more with the network blocked, and

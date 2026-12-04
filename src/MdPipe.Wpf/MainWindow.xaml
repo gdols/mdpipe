@@ -6,8 +6,8 @@
         xmlns:res="clr-namespace:MdPipe.Wpf.Resources"
         Title="{res:Str WindowTitle}"
         Icon="/MdPipe;component/Assets/icon.png"
-        Height="640" Width="780"
-        MinHeight="520" MinWidth="640"
+        Height="680" Width="780"
+        MinHeight="560" MinWidth="640"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Background}"
         FontFamily="Segoe UI">

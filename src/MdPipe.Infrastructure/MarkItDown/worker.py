@@ -49,6 +49,14 @@ LEFT_OUT = {"AudioConverter", "ImageConverter"}
 # minute each, so MdPipe can show progress and its timeout counts per piece, not per book.
 PDF_PIECE_PAGES = 100
 
+# With a vision model reading the pages, a page takes seconds instead of milliseconds, so pieces
+# are small enough that each one reports in well before MdPipe's timeout.
+OCR_PIECE_PAGES = 5
+
+
+def piece_pages():
+    return OCR_PIECE_PAGES if setting("IMAGES") else PDF_PIECE_PAGES
+
 # Skipped by extension, before MarkItDown sees them: the private install leaves out the audio
 # libraries, and without them MarkItDown would fail with a missing-dependency error instead.
 AUDIO = {".wav", ".mp3", ".m4a", ".mp4", ".flac", ".ogg", ".opus", ".aac", ".wma"}
@@ -307,7 +315,7 @@ def open_long_pdf(path):
     except Exception:  # noqa: BLE001 - anything here just means "convert it whole"
         return None
 
-    if len(document) <= PDF_PIECE_PAGES:
+    if len(document) <= piece_pages():
         document.close()
         return None
     return document
@@ -344,9 +352,10 @@ def convert(converter, path):
     try:
         total = len(document)
         parts = []
-        for first in range(0, total, PDF_PIECE_PAGES):
+        size = piece_pages()
+        for first in range(0, total, size):
             emit({"path": path, "progress": {"done": first, "total": total}})
-            piece = cut(document, first, min(first + PDF_PIECE_PAGES, total))
+            piece = cut(document, first, min(first + size, total))
             parts.append(converter.convert_stream(piece, file_extension=".pdf").text_content)
         return "\f".join(parts)
     finally:
