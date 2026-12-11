@@ -1,5 +1,5 @@
 ﻿<p align="center">
-  <img src="assets/banner.png" alt="MdPipe, convert your documents to Markdown" width="820">
+  <img src="assets/banner.png" alt="MdPipe, convert your documents to Markdown, private and offline" width="820">
 </p>
 
 # MdPipe
@@ -75,9 +75,10 @@ A connection is needed for three things, and nothing else:
 - an update, when you accept one.
 
 **No internet at all?** Each release comes with `MdPipe-engine-<version>.zip`,
-about 95 MB. Download it on another computer, put it next to `MdPipe.exe`, and the
-first launch sets up from it without downloading anything. Bring its `.sha256` along
-too and MdPipe checks the pack against it before using it.
+about 95 MB. [Download it](https://github.com/gdols/MdPipe/releases/latest/download/MdPipe-engine-0.1.10.zip)
+on another computer, put it next to `MdPipe.exe`, and the first launch sets up from
+it without downloading anything. Bring its [`.sha256`](https://github.com/gdols/MdPipe/releases/latest/download/MdPipe-engine-0.1.10.zip.sha256)
+along too and MdPipe checks the pack against it before using it.
 
 ## Private or connected, your choice
 
@@ -104,8 +105,8 @@ in one click.
 | Read documents with Azure Document Intelligence | The whole document, sent to your Azure |
 
 What an option needs is downloaded when you turn it on, not before. API keys are
-saved encrypted for your Windows account. Audio is not offered: MarkItDown would
-send it to a free Google service meant for testing.
+saved encrypted for your Windows account. Audio is not offered: MarkItDown
+transcribes audio by uploading it to Google, so MdPipe doesn't.
 
 ## What it can convert
 
