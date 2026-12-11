@@ -192,6 +192,7 @@ De eerste keer is internet nodig om te downloaden van python.org en PyPI. Op een
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Vul de sleutel en het model in, of kies een andere manier om afbeeldingen te lezen.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Vul het adres en de sleutel van je Azure-resource in.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>Het adres moet beginnen met http:// of https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>Het adres moet met https:// beginnen, anders gaan je sleutel en je bestanden onversleuteld over het netwerk.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Wat de opties nodig hebben wordt gedownload…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opties opgeslagen</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Wat de opties nodig hebben kon niet worden gedownload</value></data>

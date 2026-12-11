@@ -192,6 +192,7 @@ Za pierwszym razem potrzebny jest internet, aby pobrać pliki z python.org i PyP
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Wpisz klucz i model albo wybierz inny sposób odczytywania obrazów.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Wpisz adres i klucz swojego zasobu Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>Adres musi zaczynać się od http:// lub https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>Adres musi zaczynać się od https://, inaczej twój klucz i pliki byłyby przesyłane bez szyfrowania.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Pobieranie tego, czego potrzebują opcje…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opcje zapisane</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Nie udało się pobrać tego, czego potrzebują opcje</value></data>

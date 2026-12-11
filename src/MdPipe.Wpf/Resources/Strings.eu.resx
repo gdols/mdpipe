@@ -192,6 +192,7 @@ Lehen aldian Interneta behar du python.org eta PyPI guneetatik deskargatzeko. En
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Idatzi gakoa eta eredua, edo aukeratu irudiak irakurtzeko beste modu bat.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Idatzi zure Azure baliabidearen helbidea eta gakoa.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>Helbideak http:// edo https:// hasiera izan behar du.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>Helbideak https:// aurrizkiarekin hasi behar du; bestela, zure gakoa eta fitxategiak zifratu gabe bidaliko lirateke.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Aukerek behar dutena deskargatzen…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Aukerak gordeta</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Ezin izan da aukerek behar dutena deskargatu</value></data>

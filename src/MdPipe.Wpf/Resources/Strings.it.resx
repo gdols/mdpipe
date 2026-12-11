@@ -192,6 +192,7 @@ La prima volta serve internet per scaricare da python.org e PyPI. In una rete az
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Scrivi la chiave e il modello, o scegli un altro modo di leggere le immagini.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Scrivi l'indirizzo e la chiave della tua risorsa Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>L'indirizzo deve iniziare con http:// o https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>L'indirizzo deve iniziare con https://, altrimenti la tua chiave e i tuoi file viaggerebbero senza cifratura.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Download di ciò che serve alle opzioni…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opzioni salvate</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Impossibile scaricare ciò che serve alle opzioni</value></data>

@@ -123,6 +123,49 @@ public sealed class OptionsTests : IDisposable
         settings.Connected.Should().BeFalse("nothing changes until it can be saved whole");
     }
 
+    [Theory]
+    [InlineData(ImageReader.OpenAi, "http://api.example.com/v1")]
+    [InlineData(ImageReader.Azure, "http://example.cognitiveservices.azure.com/")]
+    public void AKeyGoingOutOverPlainHttp_CantBeSaved(ImageReader provider, string address)
+    {
+        var settings = Settings();
+        var options = new OptionsViewModel(settings)
+        {
+            Connected = true, ReadImages = true, UseOpenAi = provider == ImageReader.OpenAi, UseAzure = provider == ImageReader.Azure,
+            OpenAiUrl = address, AzureEndpoint = address, NewOpenAiKey = "sk-test", NewAzureKey = "azure-test"
+        };
+
+        options.CheckBeforeSaving().Should().BeFalse();
+        options.Error.Should().Be(Strings.NeedsHttps);
+        options.TryApplyTo(settings).Should().BeFalse();
+        settings.OpenAiKey.Should().BeNull("nothing is saved until it can be saved whole");
+    }
+
+    [Theory]
+    [InlineData("https://api.example.com/v1")]
+    [InlineData("http://localhost:1234/v1")]   // a local server never puts the key on the network
+    [InlineData("http://127.0.0.1:8080/v1")]
+    public void AnEncryptedOrLocalAddress_IsFine(string address)
+    {
+        var options = new OptionsViewModel(Settings())
+        {
+            Connected = true, ReadImages = true, UseOpenAi = true, OpenAiUrl = address, NewOpenAiKey = "sk-test"
+        };
+
+        options.CheckBeforeSaving().Should().BeTrue();
+    }
+
+    [Fact]
+    public void OllamaOnAnotherMachineAtHome_CanStillUseHttp()
+    {
+        var options = new OptionsViewModel(Settings())
+        {
+            Connected = true, ReadImages = true, UseOllama = true, OllamaUrl = "http://192.168.1.20:11434"
+        };
+
+        options.CheckBeforeSaving().Should().BeTrue();
+    }
+
     [Fact]
     public void AKeyAlreadySaved_DoesntHaveToBeTypedAgain()
     {

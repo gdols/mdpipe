@@ -192,6 +192,7 @@
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>请填写密钥和模型，或选择其他识别图片的方式。</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>请填写你的 Azure 资源的地址和密钥。</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>地址必须以 http:// 或 https:// 开头。</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>地址必须以 https:// 开头，否则你的密钥和文件将以未加密的方式传输。</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>正在下载选项所需的组件…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>选项已保存</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>无法下载选项所需的组件</value></data>

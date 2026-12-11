@@ -192,6 +192,7 @@ python.org から無料でダウンロードしてインストールし、MdPipe
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>キーとモデルを入力するか、画像を読み取る別の方法を選んでください。</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Azure リソースのアドレスとキーを入力してください。</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>アドレスは http:// または https:// で始まる必要があります。</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>アドレスは https:// で始めてください。そうしないと、キーとファイルが暗号化されずに送信されます。</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>オプションに必要なものをダウンロードしています…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>オプションを保存しました</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>オプションに必要なものをダウンロードできませんでした</value></data>

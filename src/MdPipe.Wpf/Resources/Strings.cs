@@ -427,6 +427,9 @@ public static class Strings
     /// <summary>The address has to start with http:// or https://.</summary>
     public static string NeedsAddress => Get("NeedsAddress");
 
+    /// <summary>The address has to start with https://, or your key and your files would travel unencrypted.</summary>
+    public static string NeedsHttps => Get("NeedsHttps");
+
     /// <summary>Downloading what the options need…</summary>
     public static string InstallingFeatures => Get("InstallingFeatures");
 

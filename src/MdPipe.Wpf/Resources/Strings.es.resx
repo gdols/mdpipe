@@ -192,6 +192,7 @@ El primer arranque necesita internet para descargar de python.org y PyPI. En una
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Escribe la clave y el modelo, o elige otra forma de leer imágenes.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Escribe la dirección y la clave de tu recurso de Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>La dirección tiene que empezar por http:// o https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>La dirección tiene que empezar por https://, o tu clave y tus archivos viajarían sin cifrar.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Descargando lo que necesitan las opciones…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opciones guardadas</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>No se pudo descargar lo que necesitan las opciones</value></data>

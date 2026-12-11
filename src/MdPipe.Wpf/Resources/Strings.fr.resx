@@ -192,6 +192,7 @@ La première fois, il faut une connexion internet pour télécharger depuis pyth
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Indiquez la clé et le modèle, ou choisissez une autre façon de lire les images.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Indiquez l'adresse et la clé de votre ressource Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>L'adresse doit commencer par http:// ou https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>L'adresse doit commencer par https://, sinon votre clé et vos fichiers circuleraient sans chiffrement.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Téléchargement de ce dont les options ont besoin…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Options enregistrées</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Impossible de télécharger ce dont les options ont besoin</value></data>

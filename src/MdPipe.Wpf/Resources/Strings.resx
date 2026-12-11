@@ -192,6 +192,7 @@ The first run needs internet to download from python.org and PyPI. On a company 
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Write the key and the model, or choose another way of reading images.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Write the address and the key of your Azure resource.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>The address has to start with http:// or https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>The address has to start with https://, or your key and your files would travel unencrypted.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Downloading what the options need…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Options saved</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Couldn't download what the options need</value></data>

@@ -192,6 +192,7 @@ La primera vegada necessita internet per baixar de python.org i PyPI. En una xar
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Escriu la clau i el model, o tria una altra manera de llegir imatges.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Escriu l'adreça i la clau del teu recurs d'Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>L'adreça ha de començar per http:// o https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>L'adreça ha de començar per https://, o la teva clau i els teus fitxers viatjarien sense xifrar.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>S'està baixant el que necessiten les opcions…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opcions desades</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>No s'ha pogut baixar el que necessiten les opcions</value></data>

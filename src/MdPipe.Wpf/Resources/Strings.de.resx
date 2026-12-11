@@ -192,6 +192,7 @@ Beim ersten Start braucht es Internet, um von python.org und PyPI herunterzulade
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Geben Sie Schlüssel und Modell ein, oder wählen Sie eine andere Art, Bilder zu lesen.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Geben Sie die Adresse und den Schlüssel Ihrer Azure-Ressource ein.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>Die Adresse muss mit http:// oder https:// beginnen.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>Die Adresse muss mit https:// beginnen, sonst würden Ihr Schlüssel und Ihre Dateien unverschlüsselt übertragen.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Was die Optionen brauchen, wird heruntergeladen…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Optionen gespeichert</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Was die Optionen brauchen, konnte nicht heruntergeladen werden</value></data>

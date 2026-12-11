@@ -192,6 +192,7 @@ A primeira vez precisa internet para descargar desde python.org e PyPI. Nunha re
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Escribe a clave e o modelo, ou escolle outra forma de ler imaxes.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Escribe o enderezo e a clave do teu recurso de Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>O enderezo ten que comezar por http:// ou https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>O enderezo ten que comezar por https://, ou a túa clave e os teus ficheiros viaxarían sen cifrar.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Descargando o que precisan as opcións…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opcións gardadas</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Non se puido descargar o que precisan as opcións</value></data>

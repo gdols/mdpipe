@@ -163,13 +163,20 @@ public sealed class OptionsViewModel : ObservableObject
 
         static bool IsAddress(string text) => WorkerOptions.IsWebAddress(text.Trim());
 
+        // A key and the user's files go to these two, so plain http is only fine on this computer.
+        // Ollama is left alone: on another machine at home it is usually http, and it takes no key.
+        static bool IsEncrypted(string text) =>
+            text.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase) || WorkerOptions.IsThisComputer(text.Trim());
+
         return _provider switch
         {
             ImageReader.Ollama when !IsAddress(OllamaUrl) => Strings.NeedsAddress,
             ImageReader.Ollama when string.IsNullOrWhiteSpace(OllamaModel) => Strings.NeedsOllamaModel,
             ImageReader.OpenAi when !IsAddress(OpenAiUrl) => Strings.NeedsAddress,
+            ImageReader.OpenAi when !IsEncrypted(OpenAiUrl) => Strings.NeedsHttps,
             ImageReader.OpenAi when string.IsNullOrWhiteSpace(OpenAiModel)
                 || (!HasOpenAiKey && string.IsNullOrWhiteSpace(NewOpenAiKey)) => Strings.NeedsOpenAiKey,
+            ImageReader.Azure when IsAddress(AzureEndpoint) && !IsEncrypted(AzureEndpoint) => Strings.NeedsHttps,
             ImageReader.Azure when !IsAddress(AzureEndpoint)
                 || (!HasAzureKey && string.IsNullOrWhiteSpace(NewAzureKey)) => Strings.NeedsAzure,
             _ => null

@@ -192,6 +192,7 @@ Na primeira vez é preciso internet para baixar de python.org e do PyPI. Em uma 
   <data name="NeedsOpenAiKey" xml:space="preserve"><value>Escreva a chave e o modelo, ou escolha outra forma de ler imagens.</value></data>
   <data name="NeedsAzure" xml:space="preserve"><value>Escreva o endereço e a chave do seu recurso do Azure.</value></data>
   <data name="NeedsAddress" xml:space="preserve"><value>O endereço precisa começar com http:// ou https://.</value></data>
+  <data name="NeedsHttps" xml:space="preserve"><value>O endereço precisa começar com https://, ou sua chave e seus arquivos trafegariam sem criptografia.</value></data>
   <data name="InstallingFeatures" xml:space="preserve"><value>Baixando o que as opções precisam…</value></data>
   <data name="OptionsSaved" xml:space="preserve"><value>Opções salvas</value></data>
   <data name="FeaturesFailedTitle" xml:space="preserve"><value>Não foi possível baixar o que as opções precisam</value></data>
