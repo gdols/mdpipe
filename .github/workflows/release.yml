@@ -111,6 +111,15 @@ jobs:
           ./pack-check/python.exe tests/engine/check_engine.py --private-only
           if ($LASTEXITCODE -ne 0) { throw "The engine pack failed the engine check." }
 
+      # The README links straight to the pack, and its name carries the MarkItDown version.
+      - name: The README links this engine pack
+        shell: pwsh
+        run: |
+          $pack = (Get-ChildItem dist -Filter "MdPipe-engine-*.zip" | Select-Object -First 1).Name
+          if (-not (Select-String -Path README.md -SimpleMatch -Pattern "releases/latest/download/$pack")) {
+            throw "README.md still links an older engine pack, update it to $pack."
+          }
+
       - name: Attach the exe and the engine pack to the release
         env:
           GH_TOKEN: ${{ github.token }}
