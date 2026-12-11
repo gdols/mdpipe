@@ -224,6 +224,34 @@ def same_as_expected(name, markdown, update):
     return markdown == want, f"differs from {expected.relative_to(ROOT)}"
 
 
+def check_service_messages():
+    """The wording for a service that turns the key down, read from the status code it sent."""
+    from markitdown._exceptions import FailedConversionAttempt, FileConversionException
+
+    class HttpResponseError(Exception):
+        status_code = 401
+
+    def wrapped(error):
+        try:
+            raise error
+        except Exception:  # noqa: BLE001
+            return FileConversionException(attempts=[FailedConversionAttempt(object(), sys.exc_info())])
+
+    before = os.environ.get("MDPIPE_IMAGES")
+    os.environ["MDPIPE_IMAGES"] = "azure"
+    try:
+        check("a 401 in a file name is not a turned-down key",
+              worker.service_trouble(wrapped(ValueError(r"can't read C:\docs\factura-401.pdf"))) is None)
+        check("a 401 from the service, inside MarkItDown's wrapper, is",
+              worker.service_trouble(wrapped(HttpResponseError("Operation returned an invalid status")))
+              == "The key in Options was turned down by the service.")
+    finally:
+        if before is None:
+            os.environ.pop("MDPIPE_IMAGES", None)
+        else:
+            os.environ["MDPIPE_IMAGES"] = before
+
+
 def check_connected(docs):
     """What changes when the user turns things on in Options, against the fake service."""
     server = ThreadingHTTPServer(("127.0.0.1", 0), FakeService)
@@ -408,6 +436,8 @@ def main():
                                  capture_output=True, text=True, encoding="utf-8").stdout
         extensions = "\n".join(json.loads(formats)["extensions"]) + "\n"
         check("--formats", *same_as_expected("formats", extensions, update))
+
+        check_service_messages()
 
         # The engine pack is the private install and nothing more, so it has nothing to connect with.
         if "--private-only" not in sys.argv:

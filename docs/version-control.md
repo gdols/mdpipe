@@ -198,13 +198,15 @@ and the CLI inherit. Releasing means:
    that line for the person who will read it in the app, and put the same thing at the top of
    `CHANGELOG.md`. Getting `downloadUrl` wrong is not dangerous: the checksum will not match, the
    update will refuse, and the user gets sent to the browser.
-3. Merge, tag `vX.Y.Z`, push the tag.
-4. The workflow builds the executable and attaches it to a **draft** release. Write the notes
-   and publish it.
+3. Push the branch, tag `vX.Y.Z` on its last commit and push the tag.
+4. The workflow builds the executable and the engine pack and attaches them to a **draft**
+   release. Write the notes and publish it.
+5. Only then merge into master.
 
-**Do not merge step 2 ahead of the tag.** `app.latestVersion` is what every installed copy
-reads within a day, so landing it before the release exists points all of them at a page that
-is not there yet. Bump and tag close together.
+**Do not merge before the release is published.** `app.latestVersion` is what every installed
+copy reads from master within a day, so landing it while the release is still a draft, or still
+building, points all of them at a download that is not there yet. The tag is on the branch, so
+the workflow doesn't need master to have it.
 
 The release workflow refuses to build unless the tag, `<Version>` and `app.latestVersion` all
 agree, so it is not possible to publish a release that forgets to tell anyone about itself.

@@ -36,7 +36,7 @@ public sealed class UserSettings
 {
     public string? OutputFolder { get; set; }
 
-    /// <summary>"es" or "en" if the user picked a language, null to follow Windows.</summary>
+    /// <summary>The language the user picked, such as "es" or "pt-BR", or null to follow Windows.</summary>
     public string? Language { get; set; }
 
     /// <summary>The version whose What's new has been opened.</summary>

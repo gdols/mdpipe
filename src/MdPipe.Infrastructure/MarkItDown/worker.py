@@ -159,9 +159,28 @@ def is_web(line):
     return line.lower().startswith(("http://", "https://"))
 
 
+def underlying(exc):
+    """The exception and what it wraps: its cause, and inside MarkItDown's own wrapper the error
+    each converter it tried ran into."""
+    found, pending = [], [exc]
+    while pending:
+        current = pending.pop()
+        if current is None or any(current is seen for seen in found):
+            continue
+        found.append(current)
+        pending += [current.__cause__, current.__context__]
+        pending += [attempt.exc_info[1] for attempt in getattr(current, "attempts", None) or []
+                    if getattr(attempt, "exc_info", None)]
+    return found
+
+
 def service_trouble(exc):
-    """MdPipe's wording for a service in Options that didn't answer, or None if it wasn't that."""
+    """MdPipe's wording for a service in Options that didn't answer, or None if it wasn't that.
+
+    A turned-down key is told by the status code the service sent back, not by "401" turning up
+    in the text, where it could just as well be part of a file name."""
     text = f"{type(exc).__name__} {exc}"
+    status = {getattr(error, "status_code", None) for error in underlying(exc)}
     images = setting("IMAGES")
     if images not in ("ollama", "openai", "azure"):
         return None
@@ -170,7 +189,7 @@ def service_trouble(exc):
         if images == "ollama":
             return f"Couldn't reach Ollama at {where}. Is it running?"
         return f"Couldn't reach {where}. Check the address in Options and your connection."
-    if "AuthenticationError" in text or "401" in text or "Unauthorized" in text:
+    if "AuthenticationError" in text or 401 in status:
         return "The key in Options was turned down by the service."
     if "NotFoundError" in text and images != "azure":
         return f"The service doesn't have the model \"{setting('LLM_MODEL')}\". Check the name in Options."

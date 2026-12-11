@@ -29,19 +29,19 @@ A few notes to make it smooth:
 
 ### Adding or changing text in the app
 
-The interface follows the machine's language, so a label lives in **three** files and all three
-have to agree:
+The interface comes in thirteen languages, the one closest to Windows unless the user picks
+another, so a label lives in fourteen files and all of them have to agree:
 
 | | |
 |---|---|
 | `src/MdPipe.Wpf/Resources/Strings.resx` | English, the neutral fallback |
-| `src/MdPipe.Wpf/Resources/Strings.es.resx` | Spanish |
+| `src/MdPipe.Wpf/Resources/Strings.<code>.resx` | one per language: `es`, `ca`, `gl`, `eu`, `fr`, `de`, `it`, `pt-BR`, `nl`, `pl`, `ja`, `zh-Hans` |
 | `src/MdPipe.Wpf/Resources/Strings.cs` | the accessor XAML and the view model use |
 
 `Strings.cs` is written by hand and committed on purpose: WPF compiles XAML through a temporary
 project that cannot see sources generated during the build, so generating it breaks the build
 in a confusing way. Miss an entry and nothing fails, the window just shows the key name where
-the text should be, which is why `StringsTests` checks all three against each other. XAML reads
+the text should be, which is why `StringsTests` checks them all against each other. XAML reads
 them as `{res:Str TheKey}`.
 
 ### The sample documents

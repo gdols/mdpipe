@@ -289,6 +289,13 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         IReadOnlyCollection<string> features, string markItDownVersion, IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
     {
+        // Without it pip would get "markitdown[...]==", fail with an error nobody can read, or worse,
+        // with the pin dropped, move MarkItDown to a version this MdPipe was never tested with.
+        if (string.IsNullOrWhiteSpace(markItDownVersion))
+            throw new PythonEnvironmentException(
+                "MdPipe couldn't tell which MarkItDown is installed, so it didn't download what the options need. " +
+                "Reinstall fixes it.");
+
         var python = ReadyPython ?? throw new PythonEnvironmentException("The engine isn't set up yet.");
         var specs = features.SelectMany(f => Packages.Value.Feature(f).Install)
             .Select(s => s.Replace("{markitdown}", markItDownVersion)).Distinct().ToList();

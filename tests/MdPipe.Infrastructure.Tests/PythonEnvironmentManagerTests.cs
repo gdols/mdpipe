@@ -322,6 +322,18 @@ public sealed class PythonEnvironmentManagerTests : IDisposable
         Directory.Exists(Path.Combine(_root, "python.new")).Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    public async Task WithoutKnowingTheInstalledVersion_NoOptionPackagesAreDownloaded(string? version)
+    {
+        Touch(@"python\python.exe");
+
+        var act = () => Sut().InstallFeaturesAsync(["web"], version!);
+
+        (await act.Should().ThrowAsync<PythonEnvironmentException>()).Which.Message.Should().Contain("Reinstall");
+    }
+
     // --- what gets installed ------------------------------------------------------------------
 
     [Fact]
