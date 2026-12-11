@@ -16,6 +16,11 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
 - **Instalación sin internet.** Cada versión trae ahora un paquete del motor de unos 95 MB. Ponlo
   junto a MdPipe.exe y el primer arranque se instala desde él en vez de descargar nada. Si pones
   también su `.sha256` al lado, un paquete que no coincida se rechaza.
+- **Una instalación cortada ya no rompe MdPipe.** Si MdPipe se cerraba, o se apagaba el ordenador,
+  mientras instalaba su motor, podía quedarse con un Python que no arrancaba, y cada inicio se
+  atascaba detrás de un error de Windows por una DLL que faltaba. Ahora el motor se monta aparte y
+  solo ocupa su sitio cuando funciona, los procesos de Python que lanza MdPipe terminan cuando
+  termina él, y un Python que no arranca se detecta en segundos y se vuelve a instalar.
 - **Una primera descarga más pequeña**, un tercio menos: las partes de MarkItDown que hablan con
   servicios en línea solo se descargan si activas alguna. Y una opción para no buscar
   actualizaciones nunca, para que MdPipe no se conecte por su cuenta en absoluto.

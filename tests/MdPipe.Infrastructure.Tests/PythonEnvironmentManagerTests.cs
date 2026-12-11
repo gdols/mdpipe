@@ -322,6 +322,89 @@ public sealed class PythonEnvironmentManagerTests : IDisposable
         Directory.Exists(Path.Combine(_root, "python.new")).Should().BeFalse();
     }
 
+    // --- a setup cut short must never leave a broken engine behind ---------------------------
+
+    [Fact]
+    public async Task AnEngineInUse_IsLeftWhole_InsteadOfHalfDeleted()
+    {
+        var python = Touch(@"python\python.exe");
+        var dll = Touch(@"python\python314.dll");
+        var sut = SutWithPack(PackFolder("0.1.10"));
+
+        // Something holds the DLL, as a pip left running once did. Deleting the folder in place
+        // used to remove python.exe and stop at the DLL, leaving an engine that can't start.
+        using (File.Open(dll, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var act = () => sut.TryInstallFromPackAsync("0.1.10", null, default);
+            (await act.Should().ThrowAsync<PythonEnvironmentException>()).Which.Message.Should().Contain("Close any other MdPipe");
+        }
+
+        File.Exists(python).Should().BeTrue();
+        File.Exists(dll).Should().BeTrue();
+        Directory.Exists(Path.Combine(_root, "python.new")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task WhatACutShortSetupLeftBehind_IsCleared()
+    {
+        Touch(@"python.new\python.exe");
+        Touch(@"python.old-0123456789abcdef\python.exe");
+        Touch(@"venv.old-0123456789abcdef\Scripts\python.exe");
+        var sut = SutWithPack(PackFolder("0.1.10"));
+
+        await sut.SetupAsync("0.1.10");
+
+        Directory.GetDirectories(_root).Select(Path.GetFileName).Should().NotContain(
+            name => name!.StartsWith("python.new") || name.Contains(".old-"));
+        sut.PythonExecutable.Should().Be(Path.Combine(_root, "python", "python.exe"));
+    }
+
+    [Fact]
+    public async Task APythonThatCantLoadItsDll_IsReportedBroken_WithoutHangingOnAWindowsErrorBox()
+    {
+        // A real python.exe with its python3xx.dll left out, which is what an interrupted setup
+        // used to leave. Skipped where no ordinary Python is installed.
+        var real = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
+            .Where(dir => dir.Length > 0 && !dir.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase))
+            .Select(dir => Path.Combine(dir, "python.exe"))
+            .FirstOrDefault(exe => File.Exists(exe) && Directory.GetFiles(Path.GetDirectoryName(exe)!, "python3*.dll").Length > 0);
+        if (real is null) return;
+
+        Directory.CreateDirectory(Path.Combine(_root, "python"));
+        File.Copy(real, Path.Combine(_root, "python", "python.exe"));
+        var sut = SutWithPack(PackFolder("0.1.10"));
+
+        var started = DateTime.UtcNow;
+        var info = await sut.GetEnvironmentInfoAsync();
+
+        info.IsReady.Should().BeFalse();
+        (DateTime.UtcNow - started).Should().BeLessThan(TimeSpan.FromSeconds(20));
+
+        // And the next setup replaces it instead of tripping over it.
+        await sut.SetupAsync("0.1.10");
+        new FileInfo(Path.Combine(_root, "python", "python.exe")).Length.Should().Be(0, "the pack's python.exe is in its place");
+        Directory.GetDirectories(_root).Should().NotContain(dir => dir.Contains(".old-"));
+    }
+
+    [Fact]
+    public void EveryPythonMdPipeStarts_EndsWhenMdPipeEnds()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        using var process = ChildProcesses.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "-n 5 127.0.0.1")
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+        });
+        try
+        {
+            ChildProcesses.EndsWithMdPipe(process).Should().BeTrue();
+        }
+        finally
+        {
+            process.Kill();
+        }
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(null)]

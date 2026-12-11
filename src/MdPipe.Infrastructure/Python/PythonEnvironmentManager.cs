@@ -130,16 +130,17 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
     {
         // Anything remembered about an interpreter stops being true once it is deleted or replaced.
         lock (_healthChecked) _healthChecked.Clear();
+        ClearLeftovers();
 
         if (forceReinstall)
         {
-            TryDeleteDir(VenvRoot);
-            TryDeleteDir(EmbedRoot);
+            SetAside(VenvRoot);
+            SetAside(EmbedRoot);
         }
         else
         {
-            if (File.Exists(VenvPython) && !await IsHealthyAsync(VenvPython, cancellationToken)) TryDeleteDir(VenvRoot);
-            if (File.Exists(EmbedPython) && !await IsHealthyAsync(EmbedPython, cancellationToken)) TryDeleteDir(EmbedRoot);
+            if (File.Exists(VenvPython) && !await IsHealthyAsync(VenvPython, cancellationToken)) SetAside(VenvRoot);
+            if (File.Exists(EmbedPython) && !await IsHealthyAsync(EmbedPython, cancellationToken)) SetAside(EmbedRoot);
         }
 
         if (await TryInstallFromPackAsync(markItDownVersion, progress, cancellationToken))
@@ -183,7 +184,8 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
                 "MarkItDown would not install on the system Python. Falling back to the bundled one.");
             progress?.Report("That Python did not work out. Trying with the one MdPipe brings...");
 
-            TryDeleteDir(VenvRoot);
+            // A venv is picked before the embedded Python, so a half-deleted one would win again.
+            SetAside(VenvRoot);
             await BootstrapEmbeddedPythonAsync(progress, cancellationToken);
 
             if (!File.Exists(EmbedPython))
@@ -225,8 +227,16 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
 
         // The pack replaces whatever was there, a venv on a system Python included, which would
         // otherwise be picked first.
-        TryDeleteDir(VenvRoot);
-        TryDeleteDir(EmbedRoot);
+        try
+        {
+            SetAside(VenvRoot);
+            SetAside(EmbedRoot);
+        }
+        catch
+        {
+            TryDeleteDir(unpacked);
+            throw;
+        }
         Directory.Move(unpacked, EmbedRoot);
         lock (_healthChecked) _healthChecked.Clear();
         return true;
@@ -502,8 +512,13 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
             throw new PythonNotFoundException("No usable Python was found. Please install Python 3.10 or later.");
 
         logger.LogInformation("Setting up a private embedded Python at {Root}", EmbedRoot);
-        TryDeleteDir(EmbedRoot);
-        Directory.CreateDirectory(EmbedRoot);
+
+        // Built next door and moved in only once it works, so a setup cut short at any point
+        // leaves either the old engine or none, never a python.exe without the files it needs.
+        var staging = Path.Combine(Root, "python.new");
+        TryDeleteDir(staging);
+        Directory.CreateDirectory(staging);
+        var stagedPython = Path.Combine(staging, "python.exe");
 
         var arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "amd64";
         var zipUrl = $"https://www.python.org/ftp/python/{EmbeddedPythonVersion}/python-{EmbeddedPythonVersion}-embed-{arch}.zip";
@@ -511,21 +526,25 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         using var http = httpClientFactory.CreateClient();
         http.Timeout = TimeSpan.FromMinutes(5);
 
-        var zipPath = Path.Combine(EmbedRoot, "python-embed.zip");
+        var zipPath = Path.Combine(staging, "python-embed.zip");
         await DownloadFileAsync(http, zipUrl, zipPath, $"Downloading Python {EmbeddedPythonVersion}", progress, cancellationToken);
-        ZipFile.ExtractToDirectory(zipPath, EmbedRoot, overwriteFiles: true);
+        ZipFile.ExtractToDirectory(zipPath, staging, overwriteFiles: true);
         File.Delete(zipPath);
 
-        if (!File.Exists(EmbedPython))
+        if (!File.Exists(stagedPython))
             throw new PythonEnvironmentException("The downloaded embedded Python package did not contain python.exe.");
 
-        EnableEmbeddedSitePackages();
+        EnableEmbeddedSitePackages(staging);
 
         progress?.Report("Setting up pip...");
-        var getPip = Path.Combine(EmbedRoot, "get-pip.py");
+        var getPip = Path.Combine(staging, "get-pip.py");
         await DownloadFileAsync(http, "https://bootstrap.pypa.io/get-pip.py", getPip, "Downloading pip", progress, cancellationToken);
-        await RunProcessAsync(EmbedPython, $"\"{getPip}\" --no-warn-script-location", cancellationToken);
+        await RunProcessAsync(stagedPython, $"\"{getPip}\" --no-warn-script-location", cancellationToken);
         File.Delete(getPip);
+
+        SetAside(EmbedRoot);
+        Directory.Move(staging, EmbedRoot);
+        lock (_healthChecked) _healthChecked.Clear();
 
         logger.LogInformation("Embedded Python ready at {Exe}", EmbedPython);
     }
@@ -595,9 +614,11 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         }
     }
 
-    internal void EnableEmbeddedSitePackages()
+    internal void EnableEmbeddedSitePackages() => EnableEmbeddedSitePackages(EmbedRoot);
+
+    private void EnableEmbeddedSitePackages(string pythonFolder)
     {
-        var pth = Directory.GetFiles(EmbedRoot, "python*._pth").FirstOrDefault();
+        var pth = Directory.GetFiles(pythonFolder, "python*._pth").FirstOrDefault();
         if (pth is null)
         {
             logger.LogWarning("No ._pth file found in the embedded Python; site-packages may be disabled.");
@@ -662,15 +683,21 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
     /// </summary>
     private async Task<string?> GetInstalledVersionAsync(string python, CancellationToken cancellationToken)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(QuickCheckTimeout);
         try
         {
             var output = await RunProcessAsync(
                 python,
                 "-c \"import importlib.metadata as m; print(m.version('markitdown'))\"",
-                cancellationToken, captureOutput: true);
+                timeout.Token, captureOutput: true);
 
             var version = output.Trim();
             return string.IsNullOrEmpty(version) ? null : version;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {
@@ -729,14 +756,23 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         return healthy;
     }
 
+    /// <summary>
+    /// How long a quick question to an interpreter may take. It answers in well under a second, so
+    /// anything near this means it is stuck, and stuck counts as broken: it gets rebuilt instead of
+    /// leaving MdPipe on "Checking the conversion engine" for good.
+    /// </summary>
+    internal static TimeSpan QuickCheckTimeout { get; set; } = TimeSpan.FromSeconds(60);
+
     private async Task<bool> CheckHealthAsync(string pythonExe, CancellationToken cancellationToken)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(QuickCheckTimeout);
         try
         {
             var output = await RunProcessAsync(
                 pythonExe,
                 $"-c \"import os,sys,sysconfig,platform; z=os.path.join(os.path.dirname(sys.executable),f'python{{sys.version_info.major}}{{sys.version_info.minor}}.zip'); ok = {VersionIsInRange} and (os.path.isfile(os.path.join(sysconfig.get_paths()['stdlib'],'os.py')) or os.path.isfile(z)); print(('OK ' if ok else 'NO ') + platform.python_version())\"",
-                cancellationToken, captureOutput: true);
+                timeout.Token, captureOutput: true);
 
             var embedded = string.Equals(Path.GetFullPath(pythonExe), Path.GetFullPath(EmbedPython), StringComparison.OrdinalIgnoreCase);
             var healthy = ReadHealth(output, embedded);
@@ -745,8 +781,14 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
                     output.Trim(), EmbeddedPythonVersion);
             return healthy;
         }
-        catch
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            throw;   // the user cancelled: that says nothing about the interpreter, so nothing is remembered
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning("{Python} didn't pass the health check, so it will be rebuilt: {Reason}",
+                pythonExe, ex is OperationCanceledException ? $"no answer in {QuickCheckTimeout.TotalSeconds:0} s" : ex.Message);
             return false;
         }
     }
@@ -760,6 +802,44 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         var parts = output.Trim().Split(' ', 2);
         if (parts[0] != "OK") return false;
         return !isEmbedded || (parts.Length == 2 && parts[1] == EmbeddedPythonVersion);
+    }
+
+    /// <summary>
+    /// Moves an engine folder out of the way in one step, so it is either still whole where it was
+    /// or gone from there. Deleting it in place could stop halfway on a file in use and leave
+    /// python.exe without the DLL it loads, which is how a setup cut short used to break MdPipe for
+    /// good. What was moved is deleted after, as far as it can be; the rest goes on a later setup.
+    /// </summary>
+    internal void SetAside(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+
+        var aside = $"{dir}.old-{Guid.NewGuid():N}";
+        try
+        {
+            Directory.Move(dir, aside);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new PythonEnvironmentException(
+                $"MdPipe couldn't replace its conversion engine in {dir} because something is using it. " +
+                "Close any other MdPipe window and try again.", ex);
+        }
+        TryDeleteDir(aside);
+    }
+
+    /// <summary>What an earlier setup left behind: an engine it set aside and couldn't delete, or
+    /// one it was still building when it was cut short.</summary>
+    private void ClearLeftovers()
+    {
+        if (!Directory.Exists(Root)) return;
+        foreach (var dir in Directory.EnumerateDirectories(Root))
+        {
+            var name = Path.GetFileName(dir);
+            if (name == "python.new" || name.StartsWith("python.old-", StringComparison.Ordinal)
+                || name.StartsWith("venv.old-", StringComparison.Ordinal))
+                TryDeleteDir(dir);
+        }
     }
 
     internal void TryDeleteDir(string dir)
@@ -799,8 +879,7 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         if (SystemProxy.Https is { } httpsProxy && !psi.Environment.ContainsKey("HTTPS_PROXY"))
             psi.Environment["HTTPS_PROXY"] = httpsProxy;
 
-        using var process = Process.Start(psi)
-            ?? throw new PythonEnvironmentException($"Failed to start process: {executable}");
+        using var process = ChildProcesses.Start(psi);
 
         var outputTask = captureOutput
             ? process.StandardOutput.ReadToEndAsync(cancellationToken)

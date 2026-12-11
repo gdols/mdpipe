@@ -313,8 +313,7 @@ public sealed class MarkItDownConverter(
                     psi.Environment["HTTPS_PROXY"] = https;
             }
 
-            var process = Process.Start(psi)
-                ?? throw new Core.Exceptions.ConversionException("Failed to start the conversion worker.");
+            var process = Python.ChildProcesses.Start(psi);
 
             return new Worker(process);
         }

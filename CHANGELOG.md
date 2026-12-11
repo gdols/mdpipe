@@ -18,6 +18,11 @@ that line here first and copying it across.
 - **Set up with no internet.** Each release now comes with an engine pack, about 95 MB. Put it next
   to MdPipe.exe and the first launch sets up from it instead of downloading anything. With its
   `.sha256` beside it, a pack that doesn't match is turned down.
+- **A setup cut short no longer breaks MdPipe.** If MdPipe was closed, or the computer turned off,
+  while it was setting up its engine, it could be left with a Python that couldn't start, and every
+  launch got stuck behind a Windows error about a missing DLL. The engine is now built to one side
+  and only put in place once it works, the Python processes MdPipe starts end when it ends, and a
+  Python that can't start is noticed in seconds and set up again.
 - **A smaller first download**, about a third less: the parts of MarkItDown that talk to online
   services are only downloaded if you turn one of them on. And an option to never look for
   updates, so MdPipe doesn't connect on its own at all.
