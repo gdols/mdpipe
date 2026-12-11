@@ -290,6 +290,38 @@ public sealed class PythonEnvironmentManagerTests : IDisposable
         File.Exists(existing).Should().BeTrue();
     }
 
+    /// <summary>The .sha256 the release publishes next to the pack, in the same "HASH  name" form.</summary>
+    private static void WriteChecksum(string folder, string version, string? hash = null)
+    {
+        var pack = Path.Combine(folder, PythonEnvironmentManager.PackFileName(version));
+        hash ??= Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(pack)));
+        File.WriteAllText(pack + ".sha256", $"{hash}  {Path.GetFileName(pack)}");
+    }
+
+    [Fact]
+    public async Task APackThatMatchesItsChecksum_IsInstalled()
+    {
+        var folder = PackFolder("0.1.10");
+        WriteChecksum(folder, "0.1.10");
+
+        (await SutWithPack(folder).TryInstallFromPackAsync("0.1.10", null, default)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task APackThatDoesntMatchItsChecksum_IsTurnedDown_AndTheEngineStays()
+    {
+        var existing = Touch(@"python\python.exe");
+        var folder = PackFolder("0.1.10");
+        WriteChecksum(folder, "0.1.10", hash: new string('0', 64));
+
+        var act = () => SutWithPack(folder).TryInstallFromPackAsync("0.1.10", null, default);
+
+        (await act.Should().ThrowAsync<PythonEnvironmentException>())
+            .Which.Message.Should().Contain("doesn't match");
+        File.Exists(existing).Should().BeTrue();
+        Directory.Exists(Path.Combine(_root, "python.new")).Should().BeFalse();
+    }
+
     // --- what gets installed ------------------------------------------------------------------
 
     [Fact]

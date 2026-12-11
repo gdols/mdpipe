@@ -14,7 +14,8 @@ Lo que ha cambiado en cada versión, contado sin tecnicismos. Es la versión en 
   que está activo, y Privado lo apaga todo de un clic. Las claves se guardan cifradas, solo para
   tu cuenta de Windows.
 - **Instalación sin internet.** Cada versión trae ahora un paquete del motor de unos 95 MB. Ponlo
-  junto a MdPipe.exe y el primer arranque se instala desde él en vez de descargar nada.
+  junto a MdPipe.exe y el primer arranque se instala desde él en vez de descargar nada. Si pones
+  también su `.sha256` al lado, un paquete que no coincida se rechaza.
 - **Una primera descarga más pequeña**, un tercio menos: las partes de MarkItDown que hablan con
   servicios en línea solo se descargan si activas alguna. Y una opción para no buscar
   actualizaciones nunca, para que MdPipe no se conecte por su cuenta en absoluto.

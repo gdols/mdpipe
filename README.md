@@ -74,7 +74,8 @@ A connection is needed for three things, and nothing else:
 
 **No internet at all?** Each release comes with `MdPipe-engine-<version>.zip`,
 about 95 MB. Download it on another computer, put it next to `MdPipe.exe`, and the
-first launch sets up from it without downloading anything.
+first launch sets up from it without downloading anything. Bring its `.sha256` along
+too and MdPipe checks the pack against it before using it.
 
 ## Private or connected, your choice
 

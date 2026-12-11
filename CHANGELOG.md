@@ -16,7 +16,8 @@ that line here first and copying it across.
   says what leaves your computer and where, the main window always shows what is on, and Private
   turns it all off in one click. Keys are saved encrypted, for your Windows account only.
 - **Set up with no internet.** Each release now comes with an engine pack, about 95 MB. Put it next
-  to MdPipe.exe and the first launch sets up from it instead of downloading anything.
+  to MdPipe.exe and the first launch sets up from it instead of downloading anything. With its
+  `.sha256` beside it, a pack that doesn't match is turned down.
 - **A smaller first download**, about a third less: the parts of MarkItDown that talk to online
   services are only downloaded if you turn one of them on. And an option to never look for
   updates, so MdPipe doesn't connect on its own at all.

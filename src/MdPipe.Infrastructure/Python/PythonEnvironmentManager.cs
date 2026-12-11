@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using MdPipe.Core.Exceptions;
 using MdPipe.Core.Interfaces;
 using MdPipe.Core.Models;
@@ -205,6 +206,7 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
 
         logger.LogInformation("Setting up from the engine pack {Pack}", pack);
         progress?.Report("Setting up MarkItDown from the engine pack next to MdPipe.exe, no download needed...");
+        await CheckPackAgainstItsChecksumAsync(pack, cancellationToken);
 
         var unpacked = Path.Combine(Root, "python.new");
         TryDeleteDir(unpacked);
@@ -228,6 +230,29 @@ public sealed class PythonEnvironmentManager : IPythonEnvironmentManager, IConve
         Directory.Move(unpacked, EmbedRoot);
         lock (_healthChecked) _healthChecked.Clear();
         return true;
+    }
+
+    /// <summary>
+    /// The release publishes a .sha256 next to the pack. If it was downloaded too, the pack has to
+    /// match it, the same check the updater makes for MdPipe.exe, so a pack cut short or changed on
+    /// the way is turned down instead of installed.
+    /// </summary>
+    private static async Task CheckPackAgainstItsChecksumAsync(string pack, CancellationToken cancellationToken)
+    {
+        var sumFile = pack + ".sha256";
+        if (!File.Exists(sumFile)) return;
+
+        var expected = (await File.ReadAllTextAsync(sumFile, cancellationToken))
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+        string actual;
+        await using (var stream = File.OpenRead(pack))
+            actual = Convert.ToHexString(await SHA256.HashDataAsync(stream, cancellationToken));
+
+        if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+            throw new PythonEnvironmentException(
+                $"{Path.GetFileName(pack)} next to MdPipe.exe doesn't match {Path.GetFileName(sumFile)}, so it was " +
+                "probably cut short or changed on the way. Download both again from the release page, or remove " +
+                "them to set up over the internet.");
     }
 
     /// <summary>The groups from packages.json not installed yet, out of the ones asked for.</summary>
