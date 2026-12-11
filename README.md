@@ -9,6 +9,7 @@
   <a href="https://github.com/gdols/MdPipe/releases"><img src="https://img.shields.io/github/downloads/gdols/MdPipe/total?color=16A34A&label=downloads" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Windows%2010%2F11-64--bit-0078D4?logo=windows&logoColor=white" alt="Windows 10/11">
+  <a href="#private-or-connected-your-choice"><img src="https://img.shields.io/badge/private-by%20default-16A34A" alt="Private by default"></a>
 </p>
 
 If you have documents you want to put into ChatGPT, Obsidian, or anything else
@@ -21,12 +22,13 @@ nothing to configure. Conversion runs through Microsoft's
 into a folder of its own and keeps to a version it was tested with. There is a
 CLI in here too, for anyone who wants one.
 
-**After the first launch it works without internet.** Converting never touches the
-network, so your documents stay on your computer, and the tests check it on every
-change.
+**Private by default, and that is enforced.** The converter runs with no network at
+all, so your documents stay on your computer, and the tests check it on every
+change. After the first launch it works without internet, and the label at the top
+of the window always tells you whether anything is switched on.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Dropping a PDF, a Word document and an Excel file onto MdPipe and converting them to Markdown" width="760">
+  <img src="assets/screenshots/app-main.png" alt="MdPipe after converting a PDF, a Word document and an Excel file, with the Private label at the top" width="620">
 </p>
 
 ## Download
@@ -83,6 +85,12 @@ Some things can't be done without a connection, so the Options window can turn
 them on, one at a time. Each one says what leaves your computer and where, the
 main window always shows what is on, and choosing *Private* turns everything off
 in one click.
+
+<p align="center">
+  <img src="assets/screenshots/app-main.png" alt="MdPipe in Private mode, with the green Private label" width="400">
+  <img src="assets/screenshots/app-connected.png" alt="MdPipe in Connected mode, with the amber label listing web pages and images with Ollama, and a box to paste a web address" width="400">
+</p>
+<p align="center"><sub>On the left, <b>Private</b>, the default. On the right, <b>Connected</b> with web pages and Ollama turned on: the label says what is on, and a box for web addresses appears.</sub></p>
 
 <p align="center">
   <img src="assets/screenshots/app-options.png" alt="The Options window, with Private and Connected, web pages, and reading images with Ollama, OpenAI or Azure" width="440">
