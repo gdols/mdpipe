@@ -245,9 +245,31 @@ def check_connected(docs):
         reply, _ = one(page, {})
         check("private: a web address is refused", not reply["ok"] and "Options" in reply.get("error", ""), str(reply))
 
-        reply, _ = one(page, {"MDPIPE_NETWORK": "any", "MDPIPE_WEB": "1"})
+        # What MdPipe sends with only web pages on: the files stay without network.
+        reply, _ = one(page, {"MDPIPE_NETWORK": "none", "MDPIPE_WEB": "1"})
         check("web on: the page is converted", reply.get("ok") and "Hola desde la web" in reply["markdown"]
               and "canción" in reply["markdown"], str(reply.get("error")))
+
+        # And the network is open only while a web address is converted, not for the files after it.
+        probe = (
+            "import socket, sys\n"
+            f"sys.path.insert(0, {str(WORKER_DIR)!r})\n"
+            "import worker\n"
+            "worker.guard_network('none')\n"
+            "def reach():\n"
+            "    try:\n"
+            f"        socket.create_connection(('127.0.0.1', {server.server_address[1]}), timeout=5).close()\n"
+            "        return 'yes'\n"
+            "    except OSError:\n"
+            "        return 'no'\n"
+            "before = reach()\n"
+            "with worker.online():\n"
+            "    during = reach()\n"
+            "print(before, during, reach())\n"
+        )
+        answer = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, encoding="utf-8",
+                                timeout=60, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1")).stdout.split()
+        check("web on: network only while a web address converts", answer == ["no", "yes", "no"], str(answer))
 
         from importlib.metadata import version
         if tuple(int(p) for p in version("markitdown").split(".")[:3]) < (0, 1, 10):

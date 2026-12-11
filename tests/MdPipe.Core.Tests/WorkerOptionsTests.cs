@@ -24,14 +24,34 @@ public class WorkerOptionsTests
     }
 
     [Theory]
-    [InlineData(true, ImageReader.None, "any")]
-    [InlineData(false, ImageReader.OpenAi, "any")]
-    [InlineData(false, ImageReader.Azure, "any")]
-    [InlineData(true, ImageReader.Ollama, "any")]          // web pages need the internet anyway
-    public void AnythingThatGoesOnline_GetsTheNetwork(bool web, ImageReader images, string scope)
+    [InlineData(false, ImageReader.OpenAi)]
+    [InlineData(false, ImageReader.Azure)]
+    [InlineData(true, ImageReader.Azure)]
+    public void ReadingImagesOnline_OpensTheNetworkForYourFiles(bool web, ImageReader images)
     {
-        new WorkerOptions { Web = web, Images = images, LlmUrl = "http://localhost:11434/v1" }
-            .NetworkScope.Should().Be(scope);
+        var options = new WorkerOptions { Web = web, Images = images };
+        options.NetworkScope.Should().Be("any");
+        options.GoesOnline.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(ImageReader.None, "none")]
+    [InlineData(ImageReader.Ollama, "local")]
+    public void WebPages_DontOpenTheNetworkForYourOwnFiles(ImageReader images, string scope)
+    {
+        var options = new WorkerOptions { Web = true, Images = images, LlmUrl = "http://localhost:11434/v1" };
+
+        options.NetworkScope.Should().Be(scope);
+        options.ToEnvironment()["MDPIPE_WEB"].Should().Be("1");
+        options.GoesOnline.Should().BeTrue("the web pages themselves still go through the proxy");
+    }
+
+    [Fact]
+    public void PrivateAndOllamaHere_NeverGoOnline()
+    {
+        WorkerOptions.Private.GoesOnline.Should().BeFalse();
+        new WorkerOptions { Images = ImageReader.Ollama, LlmUrl = "http://localhost:11434/v1" }
+            .GoesOnline.Should().BeFalse();
     }
 
     [Fact]

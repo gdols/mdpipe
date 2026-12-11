@@ -54,13 +54,17 @@ public sealed record WorkerOptions
     }
 
     /// <summary>
-    /// How far the worker may connect: "none", "local" (this computer only, which is all Ollama
-    /// needs when it runs here) or "any".
+    /// How far the worker may connect while it converts the user's files: "none", "local" (this
+    /// computer only, which is all Ollama needs when it runs here) or "any". Web pages don't count:
+    /// the worker opens the network for a web address only while it converts that address.
     /// </summary>
     public string NetworkScope =>
-        Web || Images is ImageReader.OpenAi or ImageReader.Azure ? "any" :
+        Images is ImageReader.OpenAi or ImageReader.Azure ? "any" :
         Images == ImageReader.Ollama ? (IsThisComputer(LlmUrl) ? "local" : "any") :
         "none";
+
+    /// <summary>Whether the worker ever goes past this computer, and so needs the Windows proxy.</summary>
+    public bool GoesOnline => Web || NetworkScope == "any";
 
     /// <summary>The worker reads its options from these, so they never show up on a command line.</summary>
     public IReadOnlyDictionary<string, string> ToEnvironment()

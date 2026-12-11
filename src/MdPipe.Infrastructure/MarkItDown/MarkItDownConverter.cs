@@ -305,7 +305,7 @@ public sealed class MarkItDownConverter(
                 psi.Environment[name] = value;
 
             // Only a worker allowed out gets the Windows proxy, which Python doesn't find on its own.
-            if (options.NetworkScope == "any")
+            if (options.GoesOnline)
             {
                 if (Python.PythonEnvironmentManager.SystemProxy.Http is { } http && !psi.Environment.ContainsKey("HTTP_PROXY"))
                     psi.Environment["HTTP_PROXY"] = http;

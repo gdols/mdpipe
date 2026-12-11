@@ -31,6 +31,7 @@ import io
 import json
 import os
 import sys
+from contextlib import contextmanager
 from decimal import Decimal
 
 # MarkItDown transcribes audio with speech_recognition's recognize_google, which uploads it to
@@ -74,15 +75,25 @@ def setting(name):
     return os.environ.get("MDPIPE_" + name, "")
 
 
+# How far the worker may connect right now. guard_network sets it to what the user's own files
+# need, and online() opens it only while a web address is being converted.
+allowed = "none"
+
+
 def guard_network(scope):
     """Private mode is enforced here, not only by leaving features off: every connection is refused
     at the socket, so neither a bug of ours nor a MarkItDown converter can send a file anywhere.
     "local" lets through connections to this computer, for Ollama. MdPipe's own downloads, the
-    setup and the updates, happen in the app and not in this process."""
-    if scope == "any":
-        return
+    setup and the updates, happen in the app and not in this process.
+
+    The scope is for the user's files. Turning on web pages doesn't widen it: a PDF converted
+    next to a web page still runs without network."""
+    global allowed
+    allowed = scope
 
     def refuse(event, args):
+        if allowed == "any":
+            return
         if event == "socket.connect":
             address = args[1]
             host = address[0] if isinstance(address, tuple) and address else address
@@ -92,7 +103,7 @@ def guard_network(scope):
             return
         if isinstance(host, bytes):
             host = host.decode(errors="replace")
-        if scope == "local" and (host in LOOPBACK or str(host).startswith("127.")):
+        if allowed == "local" and (host in LOOPBACK or str(host).startswith("127.")):
             return
         raise OSError(f"MdPipe blocked a connection to {host}: this conversion runs without network.")
 
@@ -100,6 +111,17 @@ def guard_network(scope):
     if scope == "local":
         # A proxy would sit between us and Ollama, and the proxy isn't on this computer.
         os.environ["NO_PROXY"] = "localhost,127.0.0.1,::1"
+
+
+@contextmanager
+def online():
+    """The internet for one web address, and back to the files' scope as soon as it is done."""
+    global allowed
+    before, allowed = allowed, "any"
+    try:
+        yield
+    finally:
+        allowed = before
 
 
 def connected_features():
@@ -485,7 +507,11 @@ def main():
             continue
 
         try:
-            markdown = converter.convert_uri(path).text_content if is_web(path) else convert(converter, path)
+            if is_web(path):
+                with online():
+                    markdown = converter.convert_uri(path).text_content
+            else:
+                markdown = convert(converter, path)
             emit({"path": path, "ok": True, "markdown": markdown})
         except too_big as exc:
             emit({"path": path, "ok": False, "final": True,

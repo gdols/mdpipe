@@ -134,7 +134,8 @@ public sealed class MarkItDownConverterBatchTests : IDisposable
         var results = await RunAsync(converter, [ConversionRequest.FromFile("https://es.wikipedia.org/wiki/Markdown", null)]);
 
         results[0].Success.Should().BeTrue();
-        results[0].MarkdownContent.Should().Be("any|1|ollama|https://es.wikipedia.org/wiki/Markdown");
+        // "local" is what the files get, for Ollama here; the worker opens the web for the address itself.
+        results[0].MarkdownContent.Should().Be("local|1|ollama|https://es.wikipedia.org/wiki/Markdown");
     }
 
     [Fact]
